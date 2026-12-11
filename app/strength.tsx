@@ -18,7 +18,14 @@ function locationError(error: GeolocationPositionError): string {
   return "Your location is unavailable. Turn on Location Services and try again.";
 }
 
-export function Strength({ today }: { today: string }) {
+function deviceDate(): string {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+export function Strength() {
   const [result, setResult] = useState<FieldQueryResult | null>(null);
   const [accuracyM, setAccuracyM] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -34,13 +41,11 @@ export function Strength({ today }: { today: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          rerun: true,
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
           altitudeM,
-          date: today,
+          date: deviceDate(),
           model: "auto",
-          address: "Current location",
         }),
       });
       const payload = (await response.json()) as FieldQueryResult & { error?: string };
@@ -69,16 +74,36 @@ export function Strength({ today }: { today: string }) {
       return;
     }
     setPending(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        void load(position);
-      },
-      (positionError) => {
-        setPending(false);
-        setError(locationError(positionError));
-      },
-      { enableHighAccuracy: true, timeout: 20_000, maximumAge: 0 },
-    );
+    const options: PositionOptions = {
+      enableHighAccuracy: true,
+      timeout: 20_000,
+      maximumAge: 0,
+    };
+    const accept = (position: GeolocationPosition) => {
+      void load(position);
+    };
+    const fail = (positionError: GeolocationPositionError) => {
+      setPending(false);
+      setError(locationError(positionError));
+    };
+    // iOS often times out the one-shot request while GPS is still starting.
+    navigator.geolocation.getCurrentPosition(accept, (positionError) => {
+      if (positionError.code !== positionError.TIMEOUT) {
+        fail(positionError);
+        return;
+      }
+      const watch = navigator.geolocation.watchPosition(
+        (position) => {
+          navigator.geolocation.clearWatch(watch);
+          accept(position);
+        },
+        (watchError) => {
+          navigator.geolocation.clearWatch(watch);
+          fail(watchError);
+        },
+        options,
+      );
+    }, options);
   }
 
   const field = result?.field;
@@ -123,11 +148,8 @@ export function Strength({ today }: { today: string }) {
           {pending ? "Finding you…" : result ? "Update location" : "Use my location"}
         </button>
         <p className="hint">
-          This is the modeled main field at your position. It leaves out local metal and the
-          phone’s magnetometer.
-        </p>
-        <p className="hint">
-          <a href="/address">Look up an address instead</a>
+          Position comes from this iPhone. Nothing is sent to Google. The number is the modeled
+          main field here, so local metal and the phone’s magnetometer are left out.
         </p>
       </div>
     </main>

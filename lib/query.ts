@@ -6,7 +6,6 @@ import {
   type ConcreteModelId,
   type ModelId,
 } from "./catalog";
-import { GeocodeError, resolveAddress, type Place } from "./geocode";
 import { fieldAt } from "./models";
 import type { FieldElements, Zone } from "./field";
 
@@ -21,17 +20,18 @@ export class QueryError extends Error {
 }
 
 export type FieldQueryInput = {
-  address?: unknown;
   latitude?: unknown;
   longitude?: unknown;
   date?: unknown;
   altitudeM?: unknown;
   model?: unknown;
-  rerun?: unknown;
 };
 
 export type FieldQueryResult = {
-  place: Place;
+  place: {
+    latitude: number;
+    longitude: number;
+  };
   decimalYear: number;
   altitudeM: number;
   model: {
@@ -62,15 +62,8 @@ function finite(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
-export type QueryDeps = {
-  fetchImpl?: typeof fetch;
-  apiKey?: string;
-};
-
-export async function runFieldQuery(
-  input: FieldQueryInput,
-  deps: QueryDeps = {},
-): Promise<FieldQueryResult> {
+/** Field at a latitude and longitude that came from the device. */
+export function runFieldQuery(input: FieldQueryInput): FieldQueryResult {
   if (typeof input.date !== "string" || !input.date.trim()) {
     throw new QueryError("Choose a date.");
   }
@@ -97,6 +90,15 @@ export async function runFieldQuery(
     throw new QueryError(error instanceof Error ? error.message : "That date is outside every model.");
   }
 
+  const latitude = finite(input.latitude);
+  const longitude = finite(input.longitude);
+  if (latitude === undefined || longitude === undefined) {
+    throw new QueryError("A location from this device is required.");
+  }
+  if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+    throw new QueryError("The location is outside the Earth.");
+  }
+
   let altitudeM = 0;
   if (input.altitudeM !== undefined && input.altitudeM !== "") {
     const altitude = finite(input.altitudeM);
@@ -107,36 +109,11 @@ export async function runFieldQuery(
     altitudeM = altitude;
   }
 
-  let place: Place;
-  if (input.rerun === true) {
-    const latitude = finite(input.latitude);
-    const longitude = finite(input.longitude);
-    if (latitude === undefined || longitude === undefined) {
-      throw new QueryError("A rerun needs the resolved latitude and longitude.");
-    }
-    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
-      throw new QueryError("The resolved point is outside the Earth.");
-    }
-    const formatted =
-      typeof input.address === "string" && input.address.trim()
-        ? input.address.trim()
-        : `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
-    place = { latitude, longitude, formattedAddress: formatted, sample: false };
-  } else {
-    if (typeof input.address !== "string") throw new QueryError("Enter an address.");
-    try {
-      place = await resolveAddress(input.address, deps);
-    } catch (error) {
-      if (error instanceof GeocodeError) throw new QueryError(error.message);
-      throw new QueryError("Geocoding is unavailable right now.");
-    }
-  }
-
   const spec = MODEL_SPECS[modelId];
-  const field = fieldAt(modelId, place.latitude, place.longitude, altitudeM, decimalYear);
+  const field = fieldAt(modelId, latitude, longitude, altitudeM, decimalYear);
 
   return {
-    place,
+    place: { latitude, longitude },
     decimalYear,
     altitudeM,
     model: {

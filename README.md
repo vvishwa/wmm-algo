@@ -1,12 +1,8 @@
 # Geomagnetic point
 
-The home screen is a one-page phone view. Tap **Use my location** and it reads the device position, then shows the modeled magnetic field strength there in microteslas and nanoteslas. On an iPhone, add the page to the Home Screen to open it full screen.
+The home screen is a one-page phone view. Tap **Use my location** and the iPhone’s own location services supply the latitude and longitude. The page then shows the modeled magnetic field strength there in microteslas and nanoteslas. On an iPhone, add the page to the Home Screen to open it full screen.
 
-The strength is the World Magnetic Model (or IGRF-14 for dates before 2010) at that latitude and longitude. It is not the phone’s magnetometer, so nearby metal does not change the number.
-
-The page at `/address` is the street-address lookup. An address is sent to the [Google Geocoding API](https://developers.google.com/maps/documentation/geocoding). The server keeps the latitude and longitude. **Rerun** changes the date, altitude, or model and does not call Google again. Changing the address looks the place up again.
-
-An address is sent to the [Google Geocoding API](https://developers.google.com/maps/documentation/geocoding). The server keeps the latitude and longitude. **Rerun** changes the date, altitude, or model and does not call Google again. Changing the address looks the place up again.
+The position never goes to Google. The strength is the World Magnetic Model (or IGRF-14 for dates before 2010) at that point. It is not the phone’s magnetometer, so nearby metal does not change the number.
 
 ## Which model is used
 
@@ -20,9 +16,7 @@ Auto selects a file from the date:
 | 2010.0–2015.0 | WMM-2010 |
 | 1900.0–2010.0 | IGRF-14 |
 
-A shared endpoint belongs to the newer World Magnetic Model, so 2020.0 is WMM-2020 and 2025.0 is WMM-2025. WMM-2015 (the original release) stays on the menu for 2015.0–2020.0. Choosing a file by name requires the date to sit inside that file’s life; the form names the years that file covers. IGRF-14 can be loaded by name for any date from 1900.0 through 2030.0.
-
-Altitude is metres above the WGS 84 ellipsoid. The result is declination, inclination, the north, east and down components, horizontal and total intensity, and the annual change of each. Horizontal intensity under 6,000 nT is the caution zone. Under 2,000 nT is the blackout zone.
+The phone uses today’s date, so the current window is WMM-2025. A shared endpoint belongs to the newer World Magnetic Model, so 2020.0 is WMM-2020 and 2025.0 is WMM-2025. Altitude is the phone’s height above the WGS 84 ellipsoid when the device reports one. Horizontal intensity under 6,000 nT is the caution zone. Under 2,000 nT is the blackout zone.
 
 ## Run
 
@@ -32,9 +26,7 @@ npm test
 npm run dev
 ```
 
-Open the home page and tap **Use my location**. The location screen does not call Google. `GOOGLE_MAPS_API_KEY` is read on the server only for `/address`. When it is unset, that page does not call Google. It calculates the field at a labeled sample point, the Space Needle in Seattle, and says so.
-
-Create the key in Google Cloud Console, enable the Geocoding API, and restrict the key to that API. Do not put the key in the repository or in a `NEXT_PUBLIC_` variable.
+Open the home page and tap **Use my location**. Allow location when the iPhone asks. The page reads the device position and does not call a maps service.
 
 ## Sources
 
