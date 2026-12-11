@@ -1,12 +1,23 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Geomagnetic point",
-  description:
-    "Resolve an address and compute declination and the geomagnetic field from a World Magnetic Model epoch or IGRF-14.",
+  title: "Magnetic strength",
+  description: "Modeled geomagnetic field strength at your current location.",
+  appleWebApp: {
+    capable: true,
+    title: "Field",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#e6dfd2",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

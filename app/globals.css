@@ -302,8 +302,80 @@ dd span {
   margin: 0.4rem 0;
 }
 
-.colophon a {
+.colophon a,
+.eyebrow a,
+.hint a {
   color: var(--sample);
+}
+
+.phone {
+  min-height: 100dvh;
+  width: min(28rem, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding:
+    max(1.4rem, env(safe-area-inset-top))
+    1.25rem
+    max(1.4rem, env(safe-area-inset-bottom));
+}
+
+.phone h1 {
+  margin: 0.2rem 0 0;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.phone-readout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1.5rem 0;
+}
+
+.phone-figure {
+  margin: 0;
+  font-size: clamp(4.8rem, 24vw, 7rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 0.85;
+}
+
+.phone-figure span {
+  margin-left: 0.2rem;
+  font-size: 0.35em;
+  letter-spacing: 0;
+  color: var(--oxide);
+}
+
+.phone-nt,
+.phone-place,
+.phone-model,
+.phone-empty {
+  margin: 0;
+}
+
+.phone-nt {
+  font-family: "Segoe UI", Helvetica, sans-serif;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-place,
+.phone-model,
+.phone-empty {
+  color: var(--muted);
+}
+
+.phone-actions button {
+  width: 100%;
+}
+
+.phone-actions .hint {
+  text-align: center;
 }
 
 @media (max-width: 640px) {

@@ -93,7 +93,10 @@ export function Calculator({ initialDate }: { initialDate: string }) {
   return (
     <main className="page">
       <header className="mast">
-        <p className="eyebrow">World Magnetic Model · IGRF-14</p>
+        <p className="eyebrow">
+          <a href="/">Magnetic strength</a>
+          <span> · address lookup</span>
+        </p>
         <h1>Geomagnetic point</h1>
         <p className="lede">
           Look up an address, then compute declination and the rest of the field. Change the year
