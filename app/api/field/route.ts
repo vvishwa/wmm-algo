@@ -6,7 +6,7 @@ const hits: number[] = [];
 const WINDOW_MS = 60_000;
 const LIMIT = 30;
 
-function allowGeocode(): boolean {
+function allowRequest(): boolean {
   const now = Date.now();
   while (hits.length > 0 && now - hits[0] > WINDOW_MS) hits.shift();
   if (hits.length >= LIMIT) return false;
@@ -15,6 +15,13 @@ function allowGeocode(): boolean {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  if (!allowRequest()) {
+    return Response.json(
+      { error: "Too many lookups. Wait a minute and try again." },
+      { status: 429 },
+    );
+  }
+
   let body: FieldQueryInput;
   try {
     body = (await request.json()) as FieldQueryInput;
@@ -22,15 +29,8 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ error: "Send a JSON body." }, { status: 400 });
   }
 
-  if (body?.rerun !== true && !allowGeocode()) {
-    return Response.json(
-      { error: "Too many lookups. Wait a minute and try again." },
-      { status: 429 },
-    );
-  }
-
   try {
-    const result = await runFieldQuery(body);
+    const result = runFieldQuery(body);
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof QueryError) {

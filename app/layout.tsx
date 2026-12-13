@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Magnetic strength",
-  description: "Modeled geomagnetic field strength at your current location.",
+  description: "Modeled geomagnetic field strength from this iPhone’s location.",
   appleWebApp: {
     capable: true,
     title: "Field",
