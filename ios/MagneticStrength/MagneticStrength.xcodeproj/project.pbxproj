@@ -193,7 +193,7 @@
 			);
 			mainGroup = G10000000000000000000001;
 			packageReferences = (
-				R10000000000000000000001 /* XCLocalSwiftPackageReference "../Geomagnetism" */,
+				R10000000000000000000001 /* XCLocalSwiftPackageReference "Geomagnetism" */,
 			);
 			productRefGroup = G10000000000000000000003 /* Products */;
 			projectDirPath = "";
@@ -455,21 +455,21 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		R10000000000000000000001 /* XCLocalSwiftPackageReference "../Geomagnetism" */ = {
+		R10000000000000000000001 /* XCLocalSwiftPackageReference "Geomagnetism" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = ../Geomagnetism;
+			relativePath = Geomagnetism;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		D10000000000000000000001 /* Geomagnetism */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = R10000000000000000000001 /* XCLocalSwiftPackageReference "../Geomagnetism" */;
+			package = R10000000000000000000001 /* XCLocalSwiftPackageReference "Geomagnetism" */;
 			productName = Geomagnetism;
 		};
 		D20000000000000000000002 /* Geomagnetism */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = R10000000000000000000001 /* XCLocalSwiftPackageReference "../Geomagnetism" */;
+			package = R10000000000000000000001 /* XCLocalSwiftPackageReference "Geomagnetism" */;
 			productName = Geomagnetism;
 		};
 /* End XCSwiftPackageProductDependency section */
