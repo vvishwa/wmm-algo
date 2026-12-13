@@ -36,6 +36,23 @@ Open the home page and tap **Use my location**. The location screen does not cal
 
 Create the key in Google Cloud Console, enable the Geocoding API, and restrict the key to that API. Do not put the key in the repository or in a `NEXT_PUBLIC_` variable.
 
+## App Store
+
+The native iPhone app is in `ios/MagneticStrength`. It asks for this phone’s location and evaluates the World Magnetic Model on the device. The position is not sent anywhere.
+
+The same Xcode project builds an Apple Watch app and embeds it in the iPhone app. Installing Magnetic Strength on a paired iPhone also installs it on the watch. The watch app uses the watch’s own location and calculates the field on the watch. Its bundle id is `com.vvishwa.magneticstrength.watchkitapp`.
+
+On a Mac, open `ios/MagneticStrength/MagneticStrength.xcodeproj` in Xcode and choose your Apple Developer team under Signing for both the MagneticStrength and MagneticStrengthWatch targets. Leave the iPhone bundle id as `com.vvishwa.magneticstrength` (or change both ids together before you create the store record). Product → Archive, then Distribute App → App Store Connect.
+
+In App Store Connect, answer the privacy questions as data not collected: location is used only on the phone or the watch. Category is Utilities. The app does not use encryption beyond the system libraries, so export compliance is already set to no.
+
+The model tests for that app run with Swift:
+
+```bash
+cd ios/Geomagnetism
+swift test
+```
+
 ## Sources
 
 The coefficient files in `data/` are not downloaded at runtime. See [data/NOTICE.md](data/NOTICE.md).
