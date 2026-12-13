@@ -20,6 +20,20 @@
                ReferencedContainer = "container:MagneticStrength.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "NO"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "T20000000000000000000002"
+               BuildableName = "MagneticStrengthWatch.app"
+               BlueprintName = "MagneticStrengthWatch"
+               ReferencedContainer = "container:MagneticStrength.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

@@ -3,6 +3,11 @@ import PackageDescription
 
 let package = Package(
     name: "Geomagnetism",
+    platforms: [
+        .iOS(.v17),
+        .watchOS(.v10),
+        .macOS(.v13),
+    ],
     products: [
         .library(name: "Geomagnetism", targets: ["Geomagnetism"]),
     ],

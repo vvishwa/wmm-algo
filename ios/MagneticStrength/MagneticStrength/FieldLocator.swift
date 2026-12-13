@@ -21,7 +21,13 @@ final class FieldLocator: NSObject, ObservableObject {
     override init() {
         super.init()
         manager.delegate = self
+        // A hundred metres is plenty: the main field barely changes across a city block,
+        // and the watch gets a fix sooner than it does at best GPS accuracy.
+        #if os(watchOS)
+        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        #else
         manager.desiredAccuracy = kCLLocationAccuracyBest
+        #endif
     }
 
     func locate() {
