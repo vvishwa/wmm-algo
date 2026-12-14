@@ -41,7 +41,7 @@ In App Store Connect, answer the privacy questions as data not collected: locati
 The model tests for that app run with Swift:
 
 ```bash
-cd ios/Geomagnetism
+cd ios/MagneticStrength/Geomagnetism
 swift test
 ```
 
