@@ -85,7 +85,12 @@ public final class GeomagneticField {
         if let coefficientRoot {
             root = coefficientRoot
         } else {
-            root = Bundle.module.bundleURL.appendingPathComponent("Resources")
+            #if SWIFT_PACKAGE
+            let bundle = Bundle.module.bundleURL
+            #else
+            let bundle = Bundle.main.bundleURL
+            #endif
+            root = bundle.appendingPathComponent("Resources")
         }
     }
 

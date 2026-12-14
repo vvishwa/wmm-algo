@@ -12,14 +12,20 @@
 		B10000000000000000000003 /* FieldLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000003 /* FieldLocator.swift */; };
 		B10000000000000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000004 /* Assets.xcassets */; };
 		B10000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000005 /* PrivacyInfo.xcprivacy */; };
-		B10000000000000000000006 /* Geomagnetism in Frameworks */ = {isa = PBXBuildFile; productRef = D10000000000000000000001 /* Geomagnetism */; };
 		B20000000000000000000001 /* MagneticStrengthWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000001 /* MagneticStrengthWatchApp.swift */; };
 		B20000000000000000000002 /* WatchStrengthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* WatchStrengthView.swift */; };
 		B20000000000000000000003 /* FieldLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000003 /* FieldLocator.swift */; };
 		B20000000000000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000004 /* Assets.xcassets */; };
 		B20000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000005 /* PrivacyInfo.xcprivacy */; };
-		B20000000000000000000006 /* Geomagnetism in Frameworks */ = {isa = PBXBuildFile; productRef = D20000000000000000000002 /* Geomagnetism */; };
 		B20000000000000000000010 /* MagneticStrengthWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = F20000000000000000000006 /* MagneticStrengthWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B30000000000000000000001 /* Field.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001 /* Field.swift */; };
+		B30000000000000000000002 /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000002 /* Catalog.swift */; };
+		B30000000000000000000003 /* Coefficients.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000003 /* Coefficients.swift */; };
+		B30000000000000000000004 /* Resources in Resources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000004 /* Resources */; };
+		B30000000000000000000011 /* Field.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001 /* Field.swift */; };
+		B30000000000000000000012 /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000002 /* Catalog.swift */; };
+		B30000000000000000000013 /* Coefficients.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000003 /* Coefficients.swift */; };
+		B30000000000000000000014 /* Resources in Resources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000004 /* Resources */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,6 +64,10 @@
 		F20000000000000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F20000000000000000000005 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F20000000000000000000006 /* MagneticStrengthWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MagneticStrengthWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F30000000000000000000001 /* Field.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Field.swift; sourceTree = "<group>"; };
+		F30000000000000000000002 /* Catalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalog.swift; sourceTree = "<group>"; };
+		F30000000000000000000003 /* Coefficients.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coefficients.swift; sourceTree = "<group>"; };
+		F30000000000000000000004 /* Resources */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -65,7 +75,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B10000000000000000000006 /* Geomagnetism in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -73,7 +82,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B20000000000000000000006 /* Geomagnetism in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -85,6 +93,7 @@
 			children = (
 				G10000000000000000000002 /* MagneticStrength */,
 				G20000000000000000000002 /* MagneticStrengthWatch */,
+				G30000000000000000000001 /* Geomagnetism */,
 				G10000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -110,6 +119,18 @@
 				F20000000000000000000005 /* PrivacyInfo.xcprivacy */,
 			);
 			path = MagneticStrengthWatch;
+			sourceTree = "<group>";
+		};
+		G30000000000000000000001 /* Geomagnetism */ = {
+			isa = PBXGroup;
+			children = (
+				F30000000000000000000002 /* Catalog.swift */,
+				F30000000000000000000003 /* Coefficients.swift */,
+				F30000000000000000000001 /* Field.swift */,
+				F30000000000000000000004 /* Resources */,
+			);
+			name = Geomagnetism;
+			path = "Geomagnetism/Sources/Geomagnetism";
 			sourceTree = "<group>";
 		};
 		G10000000000000000000003 /* Products */ = {
@@ -139,9 +160,6 @@
 				Y20000000000000000000001 /* PBXTargetDependency */,
 			);
 			name = MagneticStrength;
-			packageProductDependencies = (
-				D10000000000000000000001 /* Geomagnetism */,
-			);
 			productName = MagneticStrength;
 			productReference = F10000000000000000000006 /* MagneticStrength.app */;
 			productType = "com.apple.product-type.application";
@@ -159,9 +177,6 @@
 			dependencies = (
 			);
 			name = MagneticStrengthWatch;
-			packageProductDependencies = (
-				D20000000000000000000002 /* Geomagnetism */,
-			);
 			productName = MagneticStrengthWatch;
 			productReference = F20000000000000000000006 /* MagneticStrengthWatch.app */;
 			productType = "com.apple.product-type.application";
@@ -192,9 +207,6 @@
 				Base,
 			);
 			mainGroup = G10000000000000000000001;
-			packageReferences = (
-				R10000000000000000000001 /* XCLocalSwiftPackageReference "Geomagnetism" */,
-			);
 			productRefGroup = G10000000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -212,6 +224,7 @@
 			files = (
 				B10000000000000000000004 /* Assets.xcassets in Resources */,
 				B10000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */,
+				B30000000000000000000004 /* Resources in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -221,6 +234,7 @@
 			files = (
 				B20000000000000000000004 /* Assets.xcassets in Resources */,
 				B20000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */,
+				B30000000000000000000014 /* Resources in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -234,6 +248,9 @@
 				B10000000000000000000001 /* MagneticStrengthApp.swift in Sources */,
 				B10000000000000000000002 /* StrengthView.swift in Sources */,
 				B10000000000000000000003 /* FieldLocator.swift in Sources */,
+				B30000000000000000000001 /* Field.swift in Sources */,
+				B30000000000000000000002 /* Catalog.swift in Sources */,
+				B30000000000000000000003 /* Coefficients.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -244,6 +261,9 @@
 				B20000000000000000000001 /* MagneticStrengthWatchApp.swift in Sources */,
 				B20000000000000000000002 /* WatchStrengthView.swift in Sources */,
 				B20000000000000000000003 /* FieldLocator.swift in Sources */,
+				B30000000000000000000011 /* Field.swift in Sources */,
+				B30000000000000000000012 /* Catalog.swift in Sources */,
+				B30000000000000000000013 /* Coefficients.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -269,7 +289,7 @@
 				ENABLE_TESTABILITY = YES;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
@@ -286,7 +306,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -386,7 +406,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;
-				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
 			};
 			name = Debug;
 		};
@@ -418,7 +438,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;
-				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
 			};
 			name = Release;
 		};
@@ -454,25 +474,6 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		R10000000000000000000001 /* XCLocalSwiftPackageReference "Geomagnetism" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Geomagnetism;
-		};
-/* End XCLocalSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		D10000000000000000000001 /* Geomagnetism */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = R10000000000000000000001 /* XCLocalSwiftPackageReference "Geomagnetism" */;
-			productName = Geomagnetism;
-		};
-		D20000000000000000000002 /* Geomagnetism */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = R10000000000000000000001 /* XCLocalSwiftPackageReference "Geomagnetism" */;
-			productName = Geomagnetism;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = P10000000000000000000001 /* Project object */;
 }

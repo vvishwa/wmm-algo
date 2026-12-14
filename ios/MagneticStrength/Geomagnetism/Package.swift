@@ -4,9 +4,9 @@ import PackageDescription
 let package = Package(
     name: "Geomagnetism",
     platforms: [
-        .iOS(.v17),
-        .watchOS(.v10),
-        .macOS(.v13),
+        .iOS(.v16),
+        .watchOS(.v9),
+        .macOS(.v12),
     ],
     products: [
         .library(name: "Geomagnetism", targets: ["Geomagnetism"]),
