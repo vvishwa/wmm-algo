@@ -1,5 +1,4 @@
 import CoreLocation
-import Geomagnetism
 import SwiftUI
 
 @MainActor
