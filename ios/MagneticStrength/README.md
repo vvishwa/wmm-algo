@@ -1,0 +1,55 @@
+# Magnetic Strength
+
+Magnetic Strength is an iPhone app. It shows the modeled strength of Earth’s main magnetic field where the phone is, then sets that number next to the field the iPhone’s own magnetometer measures.
+
+The large number is the World Magnetic Model. It is the field the model expects at that latitude, longitude, height, and date. It is not a compass heading, and nearby metal does not change it. The smaller **iPhone sees** number is what the phone measures. **Delta** is the iPhone reading minus the model. A positive delta means the phone reads higher than the model. Nearby metal, the phone’s own hardware, and local geology show up there.
+
+The position, the magnetometer sample, and any recording stay on the iPhone until you choose to save a file.
+
+## Features
+
+**Use my location.** The app asks for this phone’s location and evaluates the model on the device. The screen then shows:
+
+- **Model** — total field strength in microteslas, with the same value in nanoteslas. One microtesla is 1,000 nanoteslas.
+- **Place** — latitude, longitude, and the reported horizontal accuracy.
+- **Model line** — which coefficient file was used, and the declination in degrees.
+- **iPhone sees** — the total field from the phone’s magnetometer, in microteslas.
+- **Delta** — iPhone minus model, in microteslas, with a sign.
+
+If the horizontal part of the modeled field is under 6,000 nanoteslas, the screen says compass direction is uncertain. Under 2,000 nanoteslas, it says a compass is not reliable there.
+
+**Record as I move.** This stays off until you turn it on. While the app is open, it stores a row when you move about 20 metres, or when the phone starts moving. The first row can also be the place already on screen. Each row records the time, whether motion or location triggered it, latitude, longitude, height, accuracy, the model strength, the iPhone strength, and the delta. The file is `magnetic-strength-log.csv` on the phone.
+
+**Save to Google Drive or Files.** This opens the iPhone share sheet. Choose Google Drive and sign in if Drive asks, or save the file in Files. The app does not upload the log by itself. **Clear log** deletes the file from the phone.
+
+**Apple Watch.** The same install includes a watch app. The watch uses its own location and shows the modeled field there. It does not read a magnetometer and it does not record a log.
+
+## Which model is used
+
+The app uses today’s date on the phone. The current window is WMM-2025. A shared endpoint belongs to the newer World Magnetic Model, so 2020.0 is WMM-2020 and 2025.0 is WMM-2025. Height is metres above the WGS 84 ellipsoid when the phone reports one, and zero otherwise.
+
+| Decimal year | Model |
+| --- | --- |
+| 2025.0–2030.0 | WMM-2025 |
+| 2020.0–2025.0 | WMM-2020 |
+| 2015.0–2020.0 | WMM-2015v2 |
+| 2010.0–2015.0 | WMM-2010 |
+| 1900.0–2010.0 | IGRF-14 |
+
+The coefficient files are copied into the app. They are not downloaded when the app runs.
+
+## Citing the World Magnetic Model
+
+This product includes U.S. Government material from the World Magnetic Model. As required by 17 U.S.C. 403, that material is not subject to copyright protection.
+
+The coefficient files `WMM_2010.COF`, `WMM_2015.COF`, `WMM_2015v2.COF`, `WMM_2020.COF`, and `WMM_2025.COF` are the files published by NOAA National Centers for Environmental Information and the British Geological Survey for the US/UK World Magnetic Model.
+
+Cite the current model as:
+
+NOAA NCEI Geomagnetic Modeling Team; British Geological Survey. 2024: World Magnetic Model 2025. NOAA National Centers for Environmental Information. https://doi.org/10.25921/aqfd-sd83
+
+The World Magnetic Model product page is https://www.ncei.noaa.gov/products/world-magnetic-model.
+
+Dates before 2010 use IGRF-14, not a World Magnetic Model file. Cite that model as: International Association of Geomagnetism and Aeronomy. (2024). IGRF-14. Zenodo. https://doi.org/10.5281/zenodo.14218973 (CC BY 4.0). Also cite Beggan et al., International geomagnetic reference field: the fourteenth generation, Earth Planets Space 78, 127 (2026). https://doi.org/10.1186/s40623-025-02360-0
+
+File-level notes for the coefficient copies are in [data/NOTICE.md](../../data/NOTICE.md).
