@@ -40,18 +40,16 @@ final class FieldLocator: NSObject, ObservableObject {
     #endif
 
     override init() {
-        #if os(iOS)
-        recordedCount = Self.countStoredRows()
-        if recordedCount > 0 {
-            recordStatus = "\(recordedCount) samples kept on this iPhone."
-        }
-        #endif
         super.init()
         manager.delegate = self
         #if os(iOS)
         trail.delegate = self
         trail.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
         trail.distanceFilter = 20
+        recordedCount = Self.countStoredRows()
+        if recordedCount > 0 {
+            recordStatus = "\(recordedCount) samples kept on this iPhone."
+        }
         #endif
         // A hundred metres is plenty: the main field barely changes across a city block,
         // and the watch gets a fix sooner than it does at best GPS accuracy.
@@ -238,9 +236,11 @@ final class FieldLocator: NSObject, ObservableObject {
         recording = on
         if !on {
             trail.stopUpdatingLocation()
-            recordStatus = recordedCount == 0
-                ? "Off. Turn on to save a sample when you move."
-                : "\(recordedCount) samples kept on this iPhone."
+            if recordedCount > 0 {
+                recordStatus = "\(recordedCount) samples kept on this iPhone."
+            } else {
+                recordStatus = "Off. Turn on to save a sample when you move."
+            }
             return
         }
         startPhoneField()
@@ -333,7 +333,9 @@ final class FieldLocator: NSObject, ObservableObject {
         lastRecordedLocation = location
         lastRecordedAt = Date()
         recordedCount += 1
-        recordStatus = "\(recordedCount) samples on this iPhone."
+        if recordedCount > 0 {
+            recordStatus = "\(recordedCount) samples kept on this iPhone."
+        }
     }
 
     private static var logURL: URL {
