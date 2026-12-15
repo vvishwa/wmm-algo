@@ -46,10 +46,6 @@ final class FieldLocator: NSObject, ObservableObject {
         trail.delegate = self
         trail.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
         trail.distanceFilter = 20
-        recordedCount = Self.countStoredRows()
-        if recordedCount > 0 {
-            recordStatus = "\(recordedCount) samples kept on this iPhone."
-        }
         #endif
         // A hundred metres is plenty: the main field barely changes across a city block,
         // and the watch gets a fix sooner than it does at best GPS accuracy.
@@ -58,7 +54,21 @@ final class FieldLocator: NSObject, ObservableObject {
         #else
         manager.desiredAccuracy = kCLLocationAccuracyBest
         #endif
+        #if os(iOS)
+        Task { @MainActor in
+            self.restoreSavedSamples()
+        }
+        #endif
     }
+
+    #if os(iOS)
+    private func restoreSavedSamples() {
+        recordedCount = Self.countStoredRows()
+        if recordedCount > 0 {
+            recordStatus = "\(recordedCount) samples kept on this iPhone."
+        }
+    }
+    #endif
 
     func locate() {
         errorMessage = nil
