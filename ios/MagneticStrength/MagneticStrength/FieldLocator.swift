@@ -250,8 +250,9 @@ final class FieldLocator: NSObject, ObservableObject {
 
     private static func needsMovement(_ error: Error) -> Bool {
         let nsError = error as NSError
-        return nsError.domain == CMErrorDomain
-            && nsError.code == Int(CMError.deviceRequiresMovement.rawValue)
+        // CMErrorDeviceRequiresMovement is 101. Current Xcode exposes it as a
+        // global CMError value, and older Xcode only as CMError.deviceRequiresMovement.
+        return nsError.domain == CMErrorDomain && nsError.code == 101
     }
 
     private func recordPhoneField(x: Double, y: Double, z: Double, uncalibrated: Bool) {
