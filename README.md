@@ -30,7 +30,9 @@ Open the home page and tap **Use my location**. Allow location when the iPhone a
 
 ## App Store
 
-The native iPhone app is in `ios/MagneticStrength`. It asks for this phone’s location and evaluates the World Magnetic Model on the device. Under that number it shows the field this iPhone’s magnetometer measures, and the delta of iPhone minus model. Nearby metal changes the iPhone number and the delta. The position and the magnetometer reading are not sent anywhere. The model sources are compiled into the iPhone and Watch targets, and each coefficient file is copied into that app bundle as a resource. The installed app reads `WMM_2025.COF` and the other model files from its own bundle. The Xcode project does not depend on a Swift package product or any other external library, and it does not pin an Xcode or SDK version. The deployment floor is iOS 16 and watchOS 9.
+The native iPhone app is in `ios/MagneticStrength`. It asks for this phone’s location and evaluates the World Magnetic Model on the device. Under that number it shows the field this iPhone’s magnetometer measures, and the delta of iPhone minus model. Nearby metal changes the iPhone number and the delta.
+
+**Record as I move** is off until you turn it on. While the app is open it stores a sample when you move about 20 metres or when the phone starts moving. Each row has the time, why it was stored, the position, the model, the iPhone reading, and the delta. The log stays on the iPhone. **Save to Google Drive or Files** opens the share sheet: choose Google Drive and sign in if it asks, or save the file in Files. The app does not upload the log on its own. The model sources are compiled into the iPhone and Watch targets, and each coefficient file is copied into that app bundle as a resource. The installed app reads `WMM_2025.COF` and the other model files from its own bundle. The Xcode project does not depend on a Swift package product or any other external library, and it does not pin an Xcode or SDK version. The deployment floor is iOS 16 and watchOS 9.
 
 Keep the Swift 5.7 build as committed. `DEVELOPMENT_TEAM` is `693NQ98E2J` on MagneticStrength and MagneticStrengthWatch, for Debug and Release. Leave that team id in `project.pbxproj`. Leave `project.xcworkspace/contents.xcworkspacedata` and `project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist` in the project. The iPhone location button in `StrengthView.swift` uses `Button { } label: { }`, with `.buttonStyle` on the following line. Leave that button as it is.
 
@@ -38,7 +40,7 @@ The same Xcode project builds an Apple Watch app and embeds it in the iPhone app
 
 On a Mac, open `ios/MagneticStrength/MagneticStrength.xcodeproj` in Xcode. Signing already uses team `693NQ98E2J` for both the MagneticStrength and MagneticStrengthWatch targets. Leave the iPhone bundle id as `com.vvishwa.magneticstrength` (or change both ids together before you create the store record). Product → Archive, then Distribute App → App Store Connect.
 
-In App Store Connect, answer the privacy questions as data not collected: location is used only on the phone or the watch, and the magnetometer reading stays on the iPhone. Category is Utilities. The app does not use encryption beyond the system libraries, so export compliance is already set to no.
+In App Store Connect, answer the privacy questions as data not collected: location is used only on the phone or the watch, and the magnetometer reading stays on the iPhone until you choose to save the file yourself. Category is Utilities. The app does not use encryption beyond the system libraries, so export compliance is already set to no.
 
 The model tests for that app run with Swift:
 
