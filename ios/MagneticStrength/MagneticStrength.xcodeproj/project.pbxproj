@@ -125,6 +125,15 @@
 			path = MagneticStrength;
 			sourceTree = "<group>";
 		};
+		G10000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000006 /* MagneticStrength.app */,
+				F20000000000000000000006 /* MagneticStrengthWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
 		G20000000000000000000002 /* MagneticStrengthWatch */ = {
 			isa = PBXGroup;
 			children = (
@@ -142,14 +151,14 @@
 				F30000000000000000000002 /* Catalog.swift */,
 				F30000000000000000000003 /* Coefficients.swift */,
 				F30000000000000000000001 /* Field.swift */,
-				G41000000000000000000001 /* wmm */,
-				G41000000000000000000002 /* igrf */,
+				G41000000000000000000001 /* Resources/wmm */,
+				G41000000000000000000002 /* Resources/igrf */,
 			);
 			name = Geomagnetism;
-			path = "Geomagnetism/Sources/Geomagnetism";
+			path = Geomagnetism/Sources/Geomagnetism;
 			sourceTree = "<group>";
 		};
-		G41000000000000000000001 /* wmm */ = {
+		G41000000000000000000001 /* Resources/wmm */ = {
 			isa = PBXGroup;
 			children = (
 				F41000000000000000000001 /* WMM_2010.COF */,
@@ -161,21 +170,12 @@
 			path = Resources/wmm;
 			sourceTree = "<group>";
 		};
-		G41000000000000000000002 /* igrf */ = {
+		G41000000000000000000002 /* Resources/igrf */ = {
 			isa = PBXGroup;
 			children = (
 				F41000000000000000000006 /* IGRF14.shc */,
 			);
 			path = Resources/igrf;
-			sourceTree = "<group>";
-		};
-		G10000000000000000000003 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				F10000000000000000000006 /* MagneticStrength.app */,
-				F20000000000000000000006 /* MagneticStrengthWatch.app */,
-			);
-			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -402,6 +402,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 693NQ98E2J;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Magnetic Strength";
@@ -434,6 +435,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 693NQ98E2J;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Magnetic Strength";
@@ -466,6 +468,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 693NQ98E2J;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Magnetic Strength";
@@ -498,6 +501,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 693NQ98E2J;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Magnetic Strength";
@@ -554,7 +558,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
 	};
 	rootObject = P10000000000000000000001 /* Project object */;
 }

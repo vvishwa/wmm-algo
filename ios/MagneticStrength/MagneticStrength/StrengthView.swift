@@ -26,12 +26,15 @@ struct StrengthView: View {
 
             Spacer(minLength: 24)
 
-            Button { locator.locate() } {
+            Button {
+                locator.locate()
+            } label: {
                 Text(locator.pending ? "Finding you…" : locator.hasReading ? "Update location" : "Use my location")
                     .font(.system(size: 17, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
             }
+
             .buttonStyle(.borderedProminent)
             .tint(oxide)
             .disabled(locator.pending)
