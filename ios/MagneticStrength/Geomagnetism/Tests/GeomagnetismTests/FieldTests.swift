@@ -88,6 +88,75 @@ final class FieldTests: XCTestCase {
         XCTAssertEqual(reading.field.total / 1000, 52.6, accuracy: 0.15)
     }
 
+    func testCoefficientDirectoryReadsWMMFile() throws {
+        let library = GeomagneticField(coefficientRoot: resourcesDirectory())
+        let field = try library.field(model: .wmm2025, latitude: 0, longitude: 0, altitudeM: 0, decimalYear: 2025)
+        XCTAssertGreaterThan(field.total, 1000)
+    }
+
+    func testFlatAppBundleReadsWMMFile() throws {
+        let field = try fieldFromCopiedBundle(relativePath: "WMM_2025.COF")
+        XCTAssertGreaterThan(field.total, 1000)
+    }
+
+    func testWMMSubdirectoryBundleReadsWMMFile() throws {
+        let field = try fieldFromCopiedBundle(relativePath: "wmm/WMM_2025.COF")
+        XCTAssertGreaterThan(field.total, 1000)
+    }
+
+    func testNestedResourcesBundleReadsWMMFile() throws {
+        let field = try fieldFromCopiedBundle(relativePath: "Resources/wmm/WMM_2025.COF")
+        XCTAssertGreaterThan(field.total, 1000)
+    }
+
+    func testMissingBundleResourceNamesTheFile() throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let bundle = try XCTUnwrap(Bundle(url: root))
+        let library = GeomagneticField(bundle: bundle)
+        XCTAssertThrowsError(
+            try library.field(model: .wmm2025, latitude: 0, longitude: 0, altitudeM: 0, decimalYear: 2025)
+        ) { error in
+            XCTAssertEqual(
+                (error as? LocalizedError)?.errorDescription,
+                "WMM-2025 coefficient file WMM_2025.COF is not in the application bundle."
+            )
+        }
+    }
+
+    private func fieldFromCopiedBundle(relativePath: String) throws -> FieldElements {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let destination = root.appendingPathComponent(relativePath)
+        try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.copyItem(
+            at: resourcesDirectory().appendingPathComponent("wmm/WMM_2025.COF"),
+            to: destination
+        )
+        let bundle = try XCTUnwrap(Bundle(url: root))
+        return try GeomagneticField(bundle: bundle).field(
+            model: .wmm2025,
+            latitude: 0,
+            longitude: 0,
+            altitudeM: 0,
+            decimalYear: 2025
+        )
+    }
+
+    private func resourcesDirectory() -> URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Sources/Geomagnetism/Resources")
+    }
+
+    private func makeTemporaryDirectory() throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
     private func repositoryRoot() -> URL {
         URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()

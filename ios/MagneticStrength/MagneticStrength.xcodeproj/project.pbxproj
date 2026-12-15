@@ -21,11 +21,21 @@
 		B30000000000000000000001 /* Field.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001 /* Field.swift */; };
 		B30000000000000000000002 /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000002 /* Catalog.swift */; };
 		B30000000000000000000003 /* Coefficients.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000003 /* Coefficients.swift */; };
-		B30000000000000000000004 /* Resources in Resources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000004 /* Resources */; };
 		B30000000000000000000011 /* Field.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001 /* Field.swift */; };
 		B30000000000000000000012 /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000002 /* Catalog.swift */; };
 		B30000000000000000000013 /* Coefficients.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000003 /* Coefficients.swift */; };
-		B30000000000000000000014 /* Resources in Resources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000004 /* Resources */; };
+		B41000000000000000000001 /* WMM_2010.COF in Resources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000001 /* WMM_2010.COF */; };
+		B41000000000000000000002 /* WMM_2015.COF in Resources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000002 /* WMM_2015.COF */; };
+		B41000000000000000000003 /* WMM_2015v2.COF in Resources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000003 /* WMM_2015v2.COF */; };
+		B41000000000000000000004 /* WMM_2020.COF in Resources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000004 /* WMM_2020.COF */; };
+		B41000000000000000000005 /* WMM_2025.COF in Resources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000005 /* WMM_2025.COF */; };
+		B41000000000000000000006 /* IGRF14.shc in Resources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000006 /* IGRF14.shc */; };
+		B42000000000000000000001 /* WMM_2010.COF in Resources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000001 /* WMM_2010.COF */; };
+		B42000000000000000000002 /* WMM_2015.COF in Resources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000002 /* WMM_2015.COF */; };
+		B42000000000000000000003 /* WMM_2015v2.COF in Resources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000003 /* WMM_2015v2.COF */; };
+		B42000000000000000000004 /* WMM_2020.COF in Resources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000004 /* WMM_2020.COF */; };
+		B42000000000000000000005 /* WMM_2025.COF in Resources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000005 /* WMM_2025.COF */; };
+		B42000000000000000000006 /* IGRF14.shc in Resources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000006 /* IGRF14.shc */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -67,7 +77,12 @@
 		F30000000000000000000001 /* Field.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Field.swift; sourceTree = "<group>"; };
 		F30000000000000000000002 /* Catalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalog.swift; sourceTree = "<group>"; };
 		F30000000000000000000003 /* Coefficients.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coefficients.swift; sourceTree = "<group>"; };
-		F30000000000000000000004 /* Resources */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources; sourceTree = "<group>"; };
+		F41000000000000000000001 /* WMM_2010.COF */ = {isa = PBXFileReference; explicitFileType = file; path = WMM_2010.COF; sourceTree = "<group>"; };
+		F41000000000000000000002 /* WMM_2015.COF */ = {isa = PBXFileReference; explicitFileType = file; path = WMM_2015.COF; sourceTree = "<group>"; };
+		F41000000000000000000003 /* WMM_2015v2.COF */ = {isa = PBXFileReference; explicitFileType = file; path = WMM_2015v2.COF; sourceTree = "<group>"; };
+		F41000000000000000000004 /* WMM_2020.COF */ = {isa = PBXFileReference; explicitFileType = file; path = WMM_2020.COF; sourceTree = "<group>"; };
+		F41000000000000000000005 /* WMM_2025.COF */ = {isa = PBXFileReference; explicitFileType = file; path = WMM_2025.COF; sourceTree = "<group>"; };
+		F41000000000000000000006 /* IGRF14.shc */ = {isa = PBXFileReference; explicitFileType = file; path = IGRF14.shc; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -127,10 +142,31 @@
 				F30000000000000000000002 /* Catalog.swift */,
 				F30000000000000000000003 /* Coefficients.swift */,
 				F30000000000000000000001 /* Field.swift */,
-				F30000000000000000000004 /* Resources */,
+				G41000000000000000000001 /* wmm */,
+				G41000000000000000000002 /* igrf */,
 			);
 			name = Geomagnetism;
 			path = "Geomagnetism/Sources/Geomagnetism";
+			sourceTree = "<group>";
+		};
+		G41000000000000000000001 /* wmm */ = {
+			isa = PBXGroup;
+			children = (
+				F41000000000000000000001 /* WMM_2010.COF */,
+				F41000000000000000000002 /* WMM_2015.COF */,
+				F41000000000000000000003 /* WMM_2015v2.COF */,
+				F41000000000000000000004 /* WMM_2020.COF */,
+				F41000000000000000000005 /* WMM_2025.COF */,
+			);
+			path = Resources/wmm;
+			sourceTree = "<group>";
+		};
+		G41000000000000000000002 /* igrf */ = {
+			isa = PBXGroup;
+			children = (
+				F41000000000000000000006 /* IGRF14.shc */,
+			);
+			path = Resources/igrf;
 			sourceTree = "<group>";
 		};
 		G10000000000000000000003 /* Products */ = {
@@ -152,6 +188,7 @@
 				E10000000000000000000002 /* Sources */,
 				E10000000000000000000001 /* Frameworks */,
 				E10000000000000000000003 /* Resources */,
+				E10000000000000000000004 /* Verify Coefficient Resources */,
 				E20000000000000000000004 /* Embed Watch Content */,
 			);
 			buildRules = (
@@ -171,6 +208,7 @@
 				E20000000000000000000002 /* Sources */,
 				E20000000000000000000001 /* Frameworks */,
 				E20000000000000000000003 /* Resources */,
+				E20000000000000000000005 /* Verify Coefficient Resources */,
 			);
 			buildRules = (
 			);
@@ -224,7 +262,12 @@
 			files = (
 				B10000000000000000000004 /* Assets.xcassets in Resources */,
 				B10000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */,
-				B30000000000000000000004 /* Resources in Resources */,
+				B41000000000000000000001 /* WMM_2010.COF in Resources */,
+				B41000000000000000000002 /* WMM_2015.COF in Resources */,
+				B41000000000000000000003 /* WMM_2015v2.COF in Resources */,
+				B41000000000000000000004 /* WMM_2020.COF in Resources */,
+				B41000000000000000000005 /* WMM_2025.COF in Resources */,
+				B41000000000000000000006 /* IGRF14.shc in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -234,11 +277,49 @@
 			files = (
 				B20000000000000000000004 /* Assets.xcassets in Resources */,
 				B20000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */,
-				B30000000000000000000014 /* Resources in Resources */,
+				B42000000000000000000001 /* WMM_2010.COF in Resources */,
+				B42000000000000000000002 /* WMM_2015.COF in Resources */,
+				B42000000000000000000003 /* WMM_2015v2.COF in Resources */,
+				B42000000000000000000004 /* WMM_2020.COF in Resources */,
+				B42000000000000000000005 /* WMM_2025.COF in Resources */,
+				B42000000000000000000006 /* IGRF14.shc in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		E10000000000000000000004 /* Verify Coefficient Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Verify Coefficient Resources";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "bundle=\"${TARGET_BUILD_DIR}/${WRAPPER_NAME}\"\nmissing=\"\"\nfor name in WMM_2010.COF WMM_2015.COF WMM_2015v2.COF WMM_2020.COF WMM_2025.COF IGRF14.shc; do\n  if [ ! -f \"${bundle}/${name}\" ]; then\n    missing=\"${missing} ${name}\"\n  fi\ndone\nif [ -n \"${missing}\" ]; then\n  echo \"error: Coefficient files were not copied into ${WRAPPER_NAME}:${missing}\"\n  exit 1\nfi\n";
+		};
+		E20000000000000000000005 /* Verify Coefficient Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Verify Coefficient Resources";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "bundle=\"${TARGET_BUILD_DIR}/${WRAPPER_NAME}\"\nmissing=\"\"\nfor name in WMM_2010.COF WMM_2015.COF WMM_2015v2.COF WMM_2020.COF WMM_2025.COF IGRF14.shc; do\n  if [ ! -f \"${bundle}/${name}\" ]; then\n    missing=\"${missing} ${name}\"\n  fi\ndone\nif [ -n \"${missing}\" ]; then\n  echo \"error: Coefficient files were not copied into ${WRAPPER_NAME}:${missing}\"\n  exit 1\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		E10000000000000000000002 /* Sources */ = {
