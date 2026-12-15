@@ -1,5 +1,7 @@
 # Geomagnetic point
 
+Magnetic Strength, the iPhone app, is documented in [ios/MagneticStrength/README.md](ios/MagneticStrength/README.md). That note covers the high-level features and the World Magnetic Model citation.
+
 The home screen is a one-page phone view. Tap **Use my location** and the iPhone’s own location services supply the latitude and longitude. The page then shows the modeled magnetic field strength there in microteslas and nanoteslas. On an iPhone, add the page to the Home Screen to open it full screen.
 
 The position never goes to Google. The strength is the World Magnetic Model (or IGRF-14 for dates before 2010) at that point. It is not the phone’s magnetometer, so nearby metal does not change the number.
