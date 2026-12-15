@@ -1,4 +1,7 @@
 import CoreLocation
+#if os(iOS)
+import CoreMotion
+#endif
 import SwiftUI
 
 @MainActor
@@ -11,11 +14,22 @@ final class FieldLocator: NSObject, ObservableObject {
     @Published var errorMessage: String?
     @Published var pending = false
     @Published var hasReading = false
+    /// Total field the iPhone magnetometer measures, in microteslas, one decimal.
+    @Published var phoneMicrotesla = ""
+    /// iPhone minus the model, in microteslas, with a sign.
+    @Published var deltaMicrotesla = ""
+    @Published var phoneNote: String?
+    @Published var hasPhoneReading = false
 
     private let manager = CLLocationManager()
     private let field = GeomagneticField.shared
     private var generation = 0
     private var updating = false
+    #if os(iOS)
+    private let motion = CMMotionManager()
+    private var modeledMicrotesla: Double?
+    private var lastPhoneMicrotesla: Double?
+    #endif
 
     override init() {
         super.init()
@@ -106,12 +120,86 @@ final class FieldLocator: NSObject, ObservableObject {
             hasReading = true
             errorMessage = nil
             pending = false
+            #if os(iOS)
+            modeledMicrotesla = total / 1000
+            publishDelta()
+            startPhoneField()
+            #endif
         } catch {
             pending = false
             hasReading = false
             errorMessage = error.localizedDescription
         }
     }
+
+    #if os(iOS)
+    private func startPhoneField() {
+        if motion.isDeviceMotionAvailable {
+            guard !motion.isDeviceMotionActive else { return }
+            if phoneNote == nil {
+                phoneNote = "Reading this iPhone’s magnetometer…"
+            }
+            motion.deviceMotionUpdateInterval = 0.5
+            motion.startDeviceMotionUpdates(to: .main) { [weak self] data, error in
+                Task { @MainActor in
+                    guard let self else { return }
+                    if let error {
+                        self.phoneNote = error.localizedDescription
+                        return
+                    }
+                    guard let data else { return }
+                    let field = data.magneticField.field
+                    self.recordPhoneField(
+                        x: field.x,
+                        y: field.y,
+                        z: field.z,
+                        uncalibrated: data.magneticField.accuracy == .uncalibrated
+                    )
+                }
+            }
+            return
+        }
+        guard motion.isMagnetometerAvailable else {
+            hasPhoneReading = false
+            phoneMicrotesla = ""
+            deltaMicrotesla = ""
+            phoneNote = "This iPhone is not reporting a magnetic field."
+            return
+        }
+        guard !motion.isMagnetometerActive else { return }
+        phoneNote = "Reading this iPhone’s magnetometer…"
+        motion.magnetometerUpdateInterval = 0.5
+        motion.startMagnetometerUpdates(to: .main) { [weak self] data, error in
+            Task { @MainActor in
+                guard let self else { return }
+                if let error {
+                    self.phoneNote = error.localizedDescription
+                    return
+                }
+                guard let data else { return }
+                let field = data.magneticField
+                self.recordPhoneField(x: field.x, y: field.y, z: field.z, uncalibrated: true)
+            }
+        }
+    }
+
+    private func recordPhoneField(x: Double, y: Double, z: Double, uncalibrated: Bool) {
+        let micro = (x * x + y * y + z * z).squareRoot()
+        lastPhoneMicrotesla = micro
+        phoneMicrotesla = String(format: "%.1f", micro)
+        hasPhoneReading = true
+        phoneNote = uncalibrated ? "Move the iPhone in a figure eight so it can calibrate." : nil
+        publishDelta()
+    }
+
+    private func publishDelta() {
+        guard let phone = lastPhoneMicrotesla, let model = modeledMicrotesla else {
+            deltaMicrotesla = ""
+            return
+        }
+        deltaMicrotesla = String(format: "%+.1f", phone - model)
+    }
+    #endif
 
     private static func grouped(_ value: Int) -> String {
         let formatter = NumberFormatter()

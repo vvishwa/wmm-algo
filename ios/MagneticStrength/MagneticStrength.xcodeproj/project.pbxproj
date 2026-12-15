@@ -410,6 +410,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Magnetic Strength uses your location to compute the modeled geomagnetic field on this iPhone. The position stays on the phone.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Magnetic Strength reads this iPhone’s magnetometer to show the field the phone measures next to the model. The reading stays on the phone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -444,6 +445,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Magnetic Strength uses your location to compute the modeled geomagnetic field on this iPhone. The position stays on the phone.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Magnetic Strength reads this iPhone’s magnetometer to show the field the phone measures next to the model. The reading stays on the phone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
