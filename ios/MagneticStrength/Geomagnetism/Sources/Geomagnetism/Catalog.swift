@@ -79,19 +79,20 @@ public final class GeomagneticField {
     public static let shared = GeomagneticField()
 
     private var cache: [ConcreteModelID: SphericalModel] = [:]
-    private let root: URL
+    /// Directory that already contains `wmm/` and `igrf/`. Nil reads the files
+    /// from the running app or package bundle.
+    private let root: URL?
+    private let bundlesOverride: [Bundle]?
 
     public init(coefficientRoot: URL? = nil) {
-        if let coefficientRoot {
-            root = coefficientRoot
-        } else {
-            #if SWIFT_PACKAGE
-            let bundle = Bundle.module.bundleURL
-            #else
-            let bundle = Bundle.main.bundleURL
-            #endif
-            root = bundle.appendingPathComponent("Resources")
-        }
+        root = coefficientRoot
+        bundlesOverride = nil
+    }
+
+    /// Reads coefficient files from a directory laid out like an app bundle.
+    init(bundle: Bundle) {
+        root = nil
+        bundlesOverride = [bundle]
     }
 
     public func field(
@@ -142,11 +143,84 @@ public final class GeomagneticField {
     private func load(_ id: ConcreteModelID) throws -> SphericalModel {
         if let cached = cache[id] { return cached }
         let spec = modelSpecs[id]!
-        let url = root.appendingPathComponent(spec.file)
-        let text = try String(contentsOf: url, encoding: .utf8)
+        let url = try locate(spec)
+        let text: String
+        do {
+            text = try String(contentsOf: url, encoding: .utf8)
+        } catch {
+            throw GeomagnetismError.message("\(spec.name) coefficient file \(url.lastPathComponent) could not be read.")
+        }
         let model = spec.kind == "wmm" ? try parseWmmCof(text) : try parseIgrfShc(text)
         cache[id] = model
         return model
+    }
+
+    /// Coefficient files are plain bundle resources. On iOS each file sits at
+    /// the top of the app bundle. SwiftPM also copies the `Resources` directory,
+    /// which keeps `Resources/wmm/` and `Resources/igrf/`. A path component is
+    /// appended on its own so a slash inside the relative path is not encoded.
+    private func locate(_ spec: ModelSpec) throws -> URL {
+        let parts = spec.file.split(separator: "/").map(String.init)
+        let fileName = parts.last ?? spec.file
+        if let root {
+            let url = parts.reduce(root) { $0.appendingPathComponent($1) }
+            guard FileManager.default.fileExists(atPath: url.path) else {
+                throw GeomagnetismError.message("\(spec.name) coefficient file \(fileName) was not found.")
+            }
+            return url
+        }
+        if let url = urlInApplicationBundles(parts: parts) {
+            return url
+        }
+        throw GeomagnetismError.message("\(spec.name) coefficient file \(fileName) is not in the application bundle.")
+    }
+
+    private func urlInApplicationBundles(parts: [String]) -> URL? {
+        guard let fileName = parts.last else { return nil }
+        let subdirectory = parts.dropLast()
+        let bundles: [Bundle]
+        if let bundlesOverride {
+            bundles = bundlesOverride
+        } else {
+            #if SWIFT_PACKAGE
+            bundles = [Bundle.module]
+            #else
+            bundles = [Bundle.main]
+            #endif
+        }
+        for bundle in bundles {
+            var bases = [bundle.bundleURL]
+            if let resourceURL = bundle.resourceURL, resourceURL.standardizedFileURL != bundle.bundleURL.standardizedFileURL {
+                bases.append(resourceURL)
+            }
+            for base in bases {
+                var candidates = [base.appendingPathComponent(fileName)]
+                if !subdirectory.isEmpty {
+                    let nested = subdirectory.reduce(base) { $0.appendingPathComponent($1) }
+                        .appendingPathComponent(fileName)
+                    let underResources = subdirectory.reduce(base.appendingPathComponent("Resources")) { $0.appendingPathComponent($1) }
+                        .appendingPathComponent(fileName)
+                    candidates.append(nested)
+                    candidates.append(underResources)
+                }
+                if let url = candidates.first(where: { FileManager.default.fileExists(atPath: $0.path) }) {
+                    return url
+                }
+            }
+            let stem = (fileName as NSString).deletingPathExtension
+            let ext = (fileName as NSString).pathExtension
+            if let url = bundle.url(forResource: stem, withExtension: ext) {
+                return url
+            }
+            let sub = subdirectory.joined(separator: "/")
+            if !sub.isEmpty, let url = bundle.url(forResource: stem, withExtension: ext, subdirectory: sub) {
+                return url
+            }
+            if !sub.isEmpty, let url = bundle.url(forResource: stem, withExtension: ext, subdirectory: "Resources/\(sub)") {
+                return url
+            }
+        }
+        return nil
     }
 }
 

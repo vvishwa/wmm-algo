@@ -30,7 +30,7 @@ Open the home page and tap **Use my location**. Allow location when the iPhone a
 
 ## App Store
 
-The native iPhone app is in `ios/MagneticStrength`. It asks for this phone’s location and evaluates the World Magnetic Model on the device. The position is not sent anywhere. The model sources are compiled into the iPhone and Watch targets. The Xcode project does not depend on a Swift package product or any other external library, and it does not pin an Xcode or SDK version. Signing uses your Apple team automatically. The deployment floor is iOS 16 and watchOS 9.
+The native iPhone app is in `ios/MagneticStrength`. It asks for this phone’s location and evaluates the World Magnetic Model on the device. The position is not sent anywhere. The model sources are compiled into the iPhone and Watch targets, and each coefficient file is copied into that app bundle as a resource. The installed app reads `WMM_2025.COF` and the other model files from its own bundle. The Xcode project does not depend on a Swift package product or any other external library, and it does not pin an Xcode or SDK version. Signing uses your Apple team automatically. The deployment floor is iOS 16 and watchOS 9.
 
 The same Xcode project builds an Apple Watch app and embeds it in the iPhone app. Installing Magnetic Strength on a paired iPhone also installs it on the watch. The watch app uses the watch’s own location and calculates the field on the watch. Its bundle id is `com.vvishwa.magneticstrength.watchkitapp`.
 
