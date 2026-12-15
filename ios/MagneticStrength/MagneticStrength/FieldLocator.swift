@@ -169,16 +169,26 @@ final class FieldLocator: NSObject, ObservableObject {
 
     #if os(iOS)
     private func startPhoneField() {
-        if motion.isDeviceMotionAvailable {
+        // startDeviceMotionUpdates() with no frame uses xArbitraryZVertical.
+        // That frame never powers the magnetometer, so magneticField stays
+        // (0, 0, 0). A compass frame is required, and the system movement
+        // display has to be on or calibration never finishes and the field
+        // stays zero.
+        if motion.isDeviceMotionAvailable, let frame = Self.magnetometerReferenceFrame() {
             guard !motion.isDeviceMotionActive else { return }
             if phoneNote == nil {
                 phoneNote = "Reading this iPhone’s magnetometer…"
             }
             motion.deviceMotionUpdateInterval = 0.5
-            motion.startDeviceMotionUpdates(to: .main) { [weak self] data, error in
+            motion.showsDeviceMovementDisplay = true
+            motion.startDeviceMotionUpdates(using: frame, to: .main) { [weak self] data, error in
                 Task { @MainActor in
                     guard let self else { return }
                     if let error {
+                        if Self.needsMovement(error) {
+                            self.phoneNote = "Move the iPhone in a figure eight so it can calibrate."
+                            return
+                        }
                         self.phoneNote = error.localizedDescription
                         return
                     }
@@ -225,7 +235,34 @@ final class FieldLocator: NSObject, ObservableObject {
         }
     }
 
+    /// Reference frames that actually sample the magnetometer. The default
+    /// arbitrary frame is intentionally excluded: it reports a zero field.
+    private static func magnetometerReferenceFrame() -> CMAttitudeReferenceFrame? {
+        let available = CMMotionManager.availableAttitudeReferenceFrames()
+        if available.contains(.xMagneticNorthZVertical) {
+            return .xMagneticNorthZVertical
+        }
+        if available.contains(.xArbitraryCorrectedZVertical) {
+            return .xArbitraryCorrectedZVertical
+        }
+        return nil
+    }
+
+    private static func needsMovement(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        return nsError.domain == CMErrorDomain
+            && nsError.code == Int(CMError.deviceRequiresMovement.rawValue)
+    }
+
     private func recordPhoneField(x: Double, y: Double, z: Double, uncalibrated: Bool) {
+        // Before calibration the calibrated field is exactly (0, 0, 0).
+        // Showing that as 0 µT hides the fact that no sample exists yet.
+        if uncalibrated && x == 0 && y == 0 && z == 0 {
+            if !hasPhoneReading {
+                phoneNote = "Move the iPhone in a figure eight so it can calibrate."
+            }
+            return
+        }
         let micro = (x * x + y * y + z * z).squareRoot()
         lastPhoneMicrotesla = micro
         phoneMicrotesla = String(format: "%.1f", micro)
