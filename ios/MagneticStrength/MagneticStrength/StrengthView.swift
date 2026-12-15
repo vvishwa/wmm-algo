@@ -1,7 +1,9 @@
 import SwiftUI
+import UIKit
 
 struct StrengthView: View {
     @StateObject private var locator = FieldLocator()
+    @State private var exportLog: LogExport?
 
     private let paper = Color(red: 230 / 255, green: 223 / 255, blue: 210 / 255)
     private let ink = Color(red: 28 / 255, green: 36 / 255, blue: 48 / 255)
@@ -9,6 +11,7 @@ struct StrengthView: View {
     private let oxide = Color(red: 141 / 255, green: 52 / 255, blue: 36 / 255)
 
     var body: some View {
+        ScrollView {
         VStack(alignment: .leading, spacing: 0) {
             Text("WORLD MAGNETIC MODEL")
                 .font(.system(size: 12, weight: .semibold))
@@ -19,12 +22,12 @@ struct StrengthView: View {
                 .foregroundStyle(ink)
                 .padding(.top, 4)
 
-            Spacer(minLength: 24)
+            Color.clear.frame(height: 24)
 
             readout
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            Spacer(minLength: 24)
+            Color.clear.frame(height: 24)
 
             // Swift 5.7 build: keep this explicit label closure, and keep
             // .buttonStyle on the following line.
@@ -41,7 +44,9 @@ struct StrengthView: View {
             .tint(oxide)
             .disabled(locator.pending)
 
-            Text("Position and the magnetometer reading stay on this iPhone. The large number is the modeled field. Delta is the iPhone minus that model, so nearby metal shows up there.")
+            recordControls
+
+            Text("The large number is the modeled field. Delta is the iPhone minus that model. A recording stays on this iPhone until you save it.")
                 .font(.system(size: 13))
                 .foregroundStyle(muted)
                 .multilineTextAlignment(.center)
@@ -55,9 +60,65 @@ struct StrengthView: View {
         }
         .padding(.horizontal, 22)
         .padding(.top, 12)
-        .padding(.bottom, 8)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(.bottom, 28)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
         .background(paper.ignoresSafeArea())
+        .sheet(item: $exportLog) { export in
+            ShareSheet(url: export.url)
+        }
+    }
+
+    private var recordControls: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Toggle(isOn: Binding(
+                get: { locator.recording },
+                set: { locator.setRecording($0) }
+            )) {
+                Text("Record as I move")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(ink)
+            }
+            .tint(oxide)
+            .padding(.top, 20)
+
+            Text(locator.recordStatus)
+                .font(.system(size: 13))
+                .foregroundStyle(muted)
+                .padding(.top, 6)
+
+            Text("Samples stay on this iPhone until you save. Choose Google Drive in the share sheet and sign in if it asks, or keep the file in Files.")
+                .font(.system(size: 13))
+                .foregroundStyle(muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+
+            Button {
+                if let url = locator.logFileURL() {
+                    exportLog = LogExport(url: url)
+                }
+            } label: {
+                Text("Save to Google Drive or Files")
+                    .font(.system(size: 17, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+            }
+
+            .buttonStyle(.bordered)
+            .tint(oxide)
+            .disabled(locator.recordedCount == 0)
+            .padding(.top, 12)
+
+            Button {
+                locator.clearLog()
+            } label: {
+                Text("Clear log")
+                    .font(.system(size: 15, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+            }
+            .disabled(locator.recordedCount == 0)
+            .padding(.top, 4)
+        }
     }
 
     @ViewBuilder
@@ -148,4 +209,19 @@ struct StrengthView: View {
             }
         }
     }
+}
+
+private struct LogExport: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+private struct ShareSheet: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }

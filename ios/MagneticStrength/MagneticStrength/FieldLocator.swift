@@ -20,6 +20,10 @@ final class FieldLocator: NSObject, ObservableObject {
     @Published var deltaMicrotesla = ""
     @Published var phoneNote: String?
     @Published var hasPhoneReading = false
+    /// Opt-in log of magnetometer samples when the phone moves. iPhone only.
+    @Published var recording = false
+    @Published var recordedCount = 0
+    @Published var recordStatus = "Off. Turn on to save a sample when you move."
 
     private let manager = CLLocationManager()
     private let field = GeomagneticField.shared
@@ -27,13 +31,28 @@ final class FieldLocator: NSObject, ObservableObject {
     private var updating = false
     #if os(iOS)
     private let motion = CMMotionManager()
+    private let trail = CLLocationManager()
     private var modeledMicrotesla: Double?
     private var lastPhoneMicrotesla: Double?
+    private var lastRecordedLocation: CLLocation?
+    private var lastRecordedAt = Date.distantPast
+    private var latestLocation: CLLocation?
     #endif
 
     override init() {
+        #if os(iOS)
+        recordedCount = Self.countStoredRows()
+        if recordedCount > 0 {
+            recordStatus = "\(recordedCount) samples kept on this iPhone."
+        }
+        #endif
         super.init()
         manager.delegate = self
+        #if os(iOS)
+        trail.delegate = self
+        trail.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+        trail.distanceFilter = 20
+        #endif
         // A hundred metres is plenty: the main field barely changes across a city block,
         // and the watch gets a fix sooner than it does at best GPS accuracy.
         #if os(watchOS)
@@ -91,12 +110,17 @@ final class FieldLocator: NSObject, ObservableObject {
     private func apply(_ location: CLLocation) {
         manager.stopUpdatingLocation()
         updating = false
+        updateReading(location)
+    }
+
+    @discardableResult
+    private func updateReading(_ location: CLLocation) -> Bool {
         let altitude = location.verticalAccuracy >= 0 ? location.ellipsoidalAltitude : 0
         let calendar = Calendar.current
         let parts = calendar.dateComponents([.year, .month, .day], from: Date())
         guard let year = parts.year, let month = parts.month, let day = parts.day else {
             finishUnavailable()
-            return
+            return false
         }
         do {
             let reading = try field.reading(
@@ -121,14 +145,17 @@ final class FieldLocator: NSObject, ObservableObject {
             errorMessage = nil
             pending = false
             #if os(iOS)
+            latestLocation = location
             modeledMicrotesla = total / 1000
             publishDelta()
             startPhoneField()
             #endif
+            return true
         } catch {
             pending = false
             hasReading = false
             errorMessage = error.localizedDescription
+            return false
         }
     }
 
@@ -149,12 +176,19 @@ final class FieldLocator: NSObject, ObservableObject {
                     }
                     guard let data else { return }
                     let field = data.magneticField.field
+                    let acceleration = data.userAcceleration
+                    let motionMagnitude = (
+                        acceleration.x * acceleration.x
+                            + acceleration.y * acceleration.y
+                            + acceleration.z * acceleration.z
+                    ).squareRoot()
                     self.recordPhoneField(
                         x: field.x,
                         y: field.y,
                         z: field.z,
                         uncalibrated: data.magneticField.accuracy == .uncalibrated
                     )
+                    self.noteMotion(motionMagnitude)
                 }
             }
             return
@@ -199,6 +233,140 @@ final class FieldLocator: NSObject, ObservableObject {
         }
         deltaMicrotesla = String(format: "%+.1f", phone - model)
     }
+
+    func setRecording(_ on: Bool) {
+        recording = on
+        if !on {
+            trail.stopUpdatingLocation()
+            recordStatus = recordedCount == 0
+                ? "Off. Turn on to save a sample when you move."
+                : "\(recordedCount) samples kept on this iPhone."
+            return
+        }
+        startPhoneField()
+        recordStatus = "Recording while this app is open. A sample is saved when you move."
+        switch trail.authorizationStatus {
+        case .notDetermined:
+            trail.requestWhenInUseAuthorization()
+        case .authorizedAlways, .authorizedWhenInUse:
+            trail.startUpdatingLocation()
+            if let location = latestLocation {
+                appendSample(trigger: "location", location: location)
+            }
+        case .denied, .restricted:
+            recording = false
+            recordStatus = "Allow location to record samples."
+        @unknown default:
+            recording = false
+            recordStatus = "Location is unavailable."
+        }
+    }
+
+    func clearLog() {
+        try? FileManager.default.removeItem(at: Self.logURL)
+        recordedCount = 0
+        lastRecordedLocation = nil
+        recordStatus = recording
+            ? "Recording while this app is open. The log is empty."
+            : "Off. Turn on to save a sample when you move."
+    }
+
+    func logFileURL() -> URL? {
+        guard recordedCount > 0, FileManager.default.fileExists(atPath: Self.logURL.path) else { return nil }
+        return Self.logURL
+    }
+
+    private func trailAuthorization(_ status: CLAuthorizationStatus) {
+        guard recording else { return }
+        switch status {
+        case .authorizedAlways, .authorizedWhenInUse:
+            trail.startUpdatingLocation()
+        case .denied, .restricted:
+            recording = false
+            trail.stopUpdatingLocation()
+            recordStatus = "Allow location to record samples."
+        default:
+            break
+        }
+    }
+
+    private func noteTrail(_ location: CLLocation) {
+        latestLocation = location
+        guard recording else { return }
+        if location.horizontalAccuracy > 100 { return }
+        guard Date().timeIntervalSince(lastRecordedAt) >= 5 else { return }
+        let movedFarEnough = lastRecordedLocation.map { location.distance(from: $0) >= 20 } ?? true
+        guard movedFarEnough else { return }
+        appendSample(trigger: "location", location: location)
+    }
+
+    private func noteMotion(_ magnitude: Double) {
+        guard recording, magnitude >= 0.2, let location = latestLocation else { return }
+        guard Date().timeIntervalSince(lastRecordedAt) >= 15 else { return }
+        appendSample(trigger: "motion", location: location)
+    }
+
+    private func appendSample(trigger: String, location: CLLocation) {
+        _ = updateReading(location)
+        let altitude = location.verticalAccuracy >= 0 ? location.ellipsoidalAltitude : 0
+        let accuracy = location.horizontalAccuracy >= 0 ? String(format: "%.0f", location.horizontalAccuracy) : ""
+        let modelText = modeledMicrotesla.map { String(format: "%.1f", $0) } ?? ""
+        let phoneText = lastPhoneMicrotesla.map { String(format: "%.1f", $0) } ?? ""
+        let deltaText: String
+        if let phone = lastPhoneMicrotesla, let model = modeledMicrotesla {
+            deltaText = String(format: "%+.1f", phone - model)
+        } else {
+            deltaText = ""
+        }
+        let line = [
+            Self.timestamp.string(from: Date()),
+            trigger,
+            String(format: "%.6f", location.coordinate.latitude),
+            String(format: "%.6f", location.coordinate.longitude),
+            String(format: "%.1f", altitude),
+            accuracy,
+            modelText,
+            phoneText,
+            deltaText,
+        ].joined(separator: ",")
+        Self.appendLine(line)
+        lastRecordedLocation = location
+        lastRecordedAt = Date()
+        recordedCount += 1
+        recordStatus = "\(recordedCount) samples on this iPhone."
+    }
+
+    private static var logURL: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("magnetic-strength-log.csv")
+    }
+
+    private static let timestamp: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter
+    }()
+
+    private static func countStoredRows() -> Int {
+        guard let text = try? String(contentsOf: logURL, encoding: .utf8) else { return 0 }
+        let rows = text.split(whereSeparator: \.isNewline).filter { !$0.isEmpty }
+        return max(0, rows.count - 1)
+    }
+
+    private static func appendLine(_ line: String) {
+        let url = logURL
+        if !FileManager.default.fileExists(atPath: url.path) {
+            let header = "time,trigger,latitude,longitude,altitude_m,accuracy_m,model_uT,iphone_uT,delta_uT\n"
+            try? (header + line + "\n").data(using: .utf8)?.write(to: url, options: .atomic)
+            return
+        }
+        guard let handle = try? FileHandle(forWritingTo: url) else { return }
+        defer { try? handle.close() }
+        _ = try? handle.seekToEnd()
+        if let data = (line + "\n").data(using: .utf8) {
+            try? handle.write(contentsOf: data)
+        }
+    }
     #endif
 
     private static func grouped(_ value: Int) -> String {
@@ -213,6 +381,12 @@ extension FieldLocator: CLLocationManagerDelegate {
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
         Task { @MainActor in
+            #if os(iOS)
+            if manager === self.trail {
+                self.trailAuthorization(status)
+                return
+            }
+            #endif
             guard self.pending else { return }
             switch status {
             case .authorizedAlways, .authorizedWhenInUse:
@@ -228,6 +402,12 @@ extension FieldLocator: CLLocationManagerDelegate {
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else { return }
         Task { @MainActor in
+            #if os(iOS)
+            if manager === self.trail {
+                self.noteTrail(location)
+                return
+            }
+            #endif
             self.apply(location)
         }
     }
@@ -235,6 +415,14 @@ extension FieldLocator: CLLocationManagerDelegate {
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         let code = (error as? CLError)?.code
         Task { @MainActor in
+            #if os(iOS)
+            if manager === self.trail {
+                if self.recording, code != .locationUnknown {
+                    self.recordStatus = "Location is unavailable. Turn on Location Services and keep the app open."
+                }
+                return
+            }
+            #endif
             guard self.pending else { return }
             if code == .denied {
                 self.finishDenied()
