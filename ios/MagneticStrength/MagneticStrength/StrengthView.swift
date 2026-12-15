@@ -41,7 +41,7 @@ struct StrengthView: View {
             .tint(oxide)
             .disabled(locator.pending)
 
-            Text("Position comes from this iPhone and stays on it. The number is the modeled main field here, so local metal and the magnetometer are left out.")
+            Text("Position and the magnetometer reading stay on this iPhone. The large number is the modeled field. Delta is the iPhone minus that model, so nearby metal shows up there.")
                 .font(.system(size: 13))
                 .foregroundStyle(muted)
                 .multilineTextAlignment(.center)
@@ -63,6 +63,10 @@ struct StrengthView: View {
     @ViewBuilder
     private var readout: some View {
         if locator.hasReading {
+            Text("Model")
+                .font(.system(size: 12, weight: .semibold))
+                .tracking(0.6)
+                .foregroundStyle(muted)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(locator.microtesla)
                     .font(.custom("Iowan Old Style", size: 92))
@@ -84,6 +88,7 @@ struct StrengthView: View {
             Text(locator.modelLine)
                 .font(.system(size: 15))
                 .foregroundStyle(muted)
+            phoneReading
             if let note = locator.zoneNote {
                 Text(note)
                     .font(.system(size: 15))
@@ -100,6 +105,47 @@ struct StrengthView: View {
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(oxide)
                 .padding(.top, 12)
+        }
+    }
+
+    @ViewBuilder
+    private var phoneReading: some View {
+        if locator.hasPhoneReading {
+            HStack(alignment: .firstTextBaseline, spacing: 28) {
+                sensorValue(title: "iPhone sees", value: locator.phoneMicrotesla, color: ink)
+                sensorValue(title: "Delta", value: locator.deltaMicrotesla, color: oxide)
+            }
+            .padding(.top, 18)
+            if let phoneNote = locator.phoneNote {
+                Text(phoneNote)
+                    .font(.system(size: 13))
+                    .foregroundStyle(muted)
+                    .padding(.top, 6)
+            }
+        } else if let phoneNote = locator.phoneNote {
+            Text(phoneNote)
+                .font(.system(size: 15))
+                .foregroundStyle(muted)
+                .padding(.top, 18)
+        }
+    }
+
+    private func sensorValue(title: String, value: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.system(size: 12, weight: .semibold))
+                .tracking(0.6)
+                .foregroundStyle(muted)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(value)
+                    .font(.custom("Iowan Old Style", size: 28))
+                    .foregroundStyle(color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text("µT")
+                    .font(.custom("Iowan Old Style", size: 16))
+                    .foregroundStyle(color)
+            }
         }
     }
 }
