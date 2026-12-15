@@ -40,12 +40,6 @@ final class FieldLocator: NSObject, ObservableObject {
     #endif
 
     override init() {
-        #if os(iOS)
-        recordedCount = Self.countStoredRows()
-        if recordedCount > 0 {
-            recordStatus = "\(recordedCount) samples kept on this iPhone."
-        }
-        #endif
         super.init()
         manager.delegate = self
         #if os(iOS)
@@ -60,7 +54,21 @@ final class FieldLocator: NSObject, ObservableObject {
         #else
         manager.desiredAccuracy = kCLLocationAccuracyBest
         #endif
+        #if os(iOS)
+        Task { @MainActor in
+            self.restoreSavedSamples()
+        }
+        #endif
     }
+
+    #if os(iOS)
+    private func restoreSavedSamples() {
+        recordedCount = Self.countStoredRows()
+        if recordedCount > 0 {
+            recordStatus = "\(recordedCount) samples kept on this iPhone."
+        }
+    }
+    #endif
 
     func locate() {
         errorMessage = nil
@@ -238,9 +246,11 @@ final class FieldLocator: NSObject, ObservableObject {
         recording = on
         if !on {
             trail.stopUpdatingLocation()
-            recordStatus = recordedCount == 0
-                ? "Off. Turn on to save a sample when you move."
-                : "\(recordedCount) samples kept on this iPhone."
+            if recordedCount > 0 {
+                recordStatus = "\(recordedCount) samples kept on this iPhone."
+            } else {
+                recordStatus = "Off. Turn on to save a sample when you move."
+            }
             return
         }
         startPhoneField()
@@ -333,7 +343,9 @@ final class FieldLocator: NSObject, ObservableObject {
         lastRecordedLocation = location
         lastRecordedAt = Date()
         recordedCount += 1
-        recordStatus = "\(recordedCount) samples on this iPhone."
+        if recordedCount > 0 {
+            recordStatus = "\(recordedCount) samples kept on this iPhone."
+        }
     }
 
     private static var logURL: URL {
