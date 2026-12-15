@@ -26,6 +26,8 @@ struct StrengthView: View {
 
             Spacer(minLength: 24)
 
+            // Swift 5.7 build: keep this explicit label closure, and keep
+            // .buttonStyle on the following line.
             Button {
                 locator.locate()
             } label: {

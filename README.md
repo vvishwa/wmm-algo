@@ -30,11 +30,13 @@ Open the home page and tap **Use my location**. Allow location when the iPhone a
 
 ## App Store
 
-The native iPhone app is in `ios/MagneticStrength`. It asks for this phone’s location and evaluates the World Magnetic Model on the device. The position is not sent anywhere. The model sources are compiled into the iPhone and Watch targets, and each coefficient file is copied into that app bundle as a resource. The installed app reads `WMM_2025.COF` and the other model files from its own bundle. The Xcode project does not depend on a Swift package product or any other external library, and it does not pin an Xcode or SDK version. Signing uses your Apple team automatically. The deployment floor is iOS 16 and watchOS 9.
+The native iPhone app is in `ios/MagneticStrength`. It asks for this phone’s location and evaluates the World Magnetic Model on the device. The position is not sent anywhere. The model sources are compiled into the iPhone and Watch targets, and each coefficient file is copied into that app bundle as a resource. The installed app reads `WMM_2025.COF` and the other model files from its own bundle. The Xcode project does not depend on a Swift package product or any other external library, and it does not pin an Xcode or SDK version. The deployment floor is iOS 16 and watchOS 9.
+
+Keep the Swift 5.7 build as committed. `DEVELOPMENT_TEAM` is `693NQ98E2J` on MagneticStrength and MagneticStrengthWatch, for Debug and Release. Leave that team id in `project.pbxproj`. Leave `project.xcworkspace/contents.xcworkspacedata` and `project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist` in the project. The iPhone location button in `StrengthView.swift` uses `Button { } label: { }`, with `.buttonStyle` on the following line. Leave that button as it is.
 
 The same Xcode project builds an Apple Watch app and embeds it in the iPhone app. Installing Magnetic Strength on a paired iPhone also installs it on the watch. The watch app uses the watch’s own location and calculates the field on the watch. Its bundle id is `com.vvishwa.magneticstrength.watchkitapp`.
 
-On a Mac, open `ios/MagneticStrength/MagneticStrength.xcodeproj` in Xcode and choose your Apple Developer team under Signing for both the MagneticStrength and MagneticStrengthWatch targets. Leave the iPhone bundle id as `com.vvishwa.magneticstrength` (or change both ids together before you create the store record). Product → Archive, then Distribute App → App Store Connect.
+On a Mac, open `ios/MagneticStrength/MagneticStrength.xcodeproj` in Xcode. Signing already uses team `693NQ98E2J` for both the MagneticStrength and MagneticStrengthWatch targets. Leave the iPhone bundle id as `com.vvishwa.magneticstrength` (or change both ids together before you create the store record). Product → Archive, then Distribute App → App Store Connect.
 
 In App Store Connect, answer the privacy questions as data not collected: location is used only on the phone or the watch. Category is Utilities. The app does not use encryption beyond the system libraries, so export compliance is already set to no.
 
