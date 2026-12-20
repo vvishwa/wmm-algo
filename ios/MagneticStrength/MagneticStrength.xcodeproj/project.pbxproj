@@ -10,6 +10,7 @@
 		B10000000000000000000001 /* MagneticStrengthApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* MagneticStrengthApp.swift */; };
 		B10000000000000000000002 /* StrengthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* StrengthView.swift */; };
 		B10000000000000000000003 /* FieldLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000003 /* FieldLocator.swift */; };
+		B10000000000000000000008 /* RecordingPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000008 /* RecordingPolicy.swift */; };
 		B10000000000000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000004 /* Assets.xcassets */; };
 		B10000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000005 /* PrivacyInfo.xcprivacy */; };
 		B20000000000000000000001 /* MagneticStrengthWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000001 /* MagneticStrengthWatchApp.swift */; };
@@ -68,6 +69,8 @@
 		F10000000000000000000003 /* FieldLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldLocator.swift; sourceTree = "<group>"; };
 		F10000000000000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F10000000000000000000005 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		F10000000000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F10000000000000000000008 /* RecordingPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingPolicy.swift; sourceTree = "<group>"; };
 		F10000000000000000000006 /* MagneticStrength.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MagneticStrength.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F20000000000000000000001 /* MagneticStrengthWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagneticStrengthWatchApp.swift; sourceTree = "<group>"; };
 		F20000000000000000000002 /* WatchStrengthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStrengthView.swift; sourceTree = "<group>"; };
@@ -118,9 +121,11 @@
 			children = (
 				F10000000000000000000001 /* MagneticStrengthApp.swift */,
 				F10000000000000000000003 /* FieldLocator.swift */,
+				F10000000000000000000008 /* RecordingPolicy.swift */,
 				F10000000000000000000002 /* StrengthView.swift */,
 				F10000000000000000000004 /* Assets.xcassets */,
 				F10000000000000000000005 /* PrivacyInfo.xcprivacy */,
+				F10000000000000000000007 /* Info.plist */,
 			);
 			path = MagneticStrength;
 			sourceTree = "<group>";
@@ -329,6 +334,7 @@
 				B10000000000000000000001 /* MagneticStrengthApp.swift in Sources */,
 				B10000000000000000000002 /* StrengthView.swift in Sources */,
 				B10000000000000000000003 /* FieldLocator.swift in Sources */,
+				B10000000000000000000008 /* RecordingPolicy.swift in Sources */,
 				B30000000000000000000001 /* Field.swift in Sources */,
 				B30000000000000000000002 /* Catalog.swift in Sources */,
 				B30000000000000000000003 /* Coefficients.swift in Sources */,
@@ -406,10 +412,11 @@
 				DEVELOPMENT_TEAM = 693NQ98E2J;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MagneticStrength/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Magnetic Strength";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Magnetic Strength uses your location to compute the modeled geomagnetic field on this iPhone. If you turn on recording, it stores that position on the phone until you save the file.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Magnetic Strength uses your location to compute the modeled geomagnetic field on this iPhone. If you turn on recording, it stores positions as you move, including while the screen is locked. Location stays on this iPhone until you save the file.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Magnetic Strength reads this iPhone’s magnetometer to show the field the phone measures. If you turn on recording, motion decides when a sample is stored. Readings stay on the phone until you save the file.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -441,10 +448,11 @@
 				DEVELOPMENT_TEAM = 693NQ98E2J;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MagneticStrength/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Magnetic Strength";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Magnetic Strength uses your location to compute the modeled geomagnetic field on this iPhone. If you turn on recording, it stores that position on the phone until you save the file.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Magnetic Strength uses your location to compute the modeled geomagnetic field on this iPhone. If you turn on recording, it stores positions as you move, including while the screen is locked. Location stays on this iPhone until you save the file.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Magnetic Strength reads this iPhone’s magnetometer to show the field the phone measures. If you turn on recording, motion decides when a sample is stored. Readings stay on the phone until you save the file.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

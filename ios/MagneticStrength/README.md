@@ -18,7 +18,7 @@ The position, the magnetometer sample, and any recording stay on the iPhone unti
 
 If the horizontal part of the modeled field is under 6,000 nanoteslas, the screen says compass direction is uncertain. Under 2,000 nanoteslas, it says a compass is not reliable there.
 
-**Record as I move.** This stays off until you turn it on. While the app is open, it stores a row when you move about 20 metres, or when the phone starts moving. The first row can also be the place already on screen. Each row records the time, whether motion or location triggered it, latitude, longitude, height, accuracy, the model strength, the iPhone strength, and the delta. The file is `magnetic-strength-log.csv` on the phone.
+**Record as I move.** This stays off until you turn it on. It stores a row when you move about 20 metres, or when the phone starts moving and the current position is fresh. Recording continues if you lock the screen or leave the app, and a blue location indicator stays on while that happens. The first row can also be the place already on screen. Each row records the time, whether motion or location triggered it, latitude, longitude, height, accuracy, the model strength, the iPhone strength, and the delta. The file is `magnetic-strength-log.csv` on the phone.
 
 **Save to Google Drive or Files.** This opens the iPhone share sheet. Choose Google Drive and sign in if Drive asks, or save the file in Files. The app does not upload the log by itself. **Clear log** deletes the file from the phone.
 
