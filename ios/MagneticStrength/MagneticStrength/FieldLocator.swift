@@ -45,7 +45,9 @@ final class FieldLocator: NSObject, ObservableObject {
         #if os(iOS)
         trail.delegate = self
         trail.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
-        trail.distanceFilter = 20
+        trail.distanceFilter = RecordingPolicy.minimumMoveMeters
+        trail.activityType = .other
+        trail.pausesLocationUpdatesAutomatically = false
         #endif
         // A hundred metres is plenty: the main field barely changes across a city block,
         // and the watch gets a fix sooner than it does at best GPS accuracy.
@@ -64,8 +66,12 @@ final class FieldLocator: NSObject, ObservableObject {
     #if os(iOS)
     private func restoreSavedSamples() {
         recordedCount = Self.countStoredRows()
+        lastRecordedLocation = Self.lastStoredLocation()
         if recordedCount > 0 {
             recordStatus = "\(recordedCount) samples kept on this iPhone."
+        }
+        if UserDefaults.standard.bool(forKey: Self.recordingDefaultsKey) {
+            setRecording(true)
         }
     }
     #endif
@@ -282,8 +288,9 @@ final class FieldLocator: NSObject, ObservableObject {
 
     func setRecording(_ on: Bool) {
         recording = on
+        UserDefaults.standard.set(on, forKey: Self.recordingDefaultsKey)
         if !on {
-            trail.stopUpdatingLocation()
+            stopTrailUpdates()
             if recordedCount > 0 {
                 recordStatus = "\(recordedCount) samples kept on this iPhone."
             } else {
@@ -292,21 +299,32 @@ final class FieldLocator: NSObject, ObservableObject {
             return
         }
         startPhoneField()
-        recordStatus = "Recording while this app is open. A sample is saved when you move."
+        recordStatus = "Recording as you move, including when the screen is locked."
         switch trail.authorizationStatus {
         case .notDetermined:
             trail.requestWhenInUseAuthorization()
         case .authorizedAlways, .authorizedWhenInUse:
-            trail.startUpdatingLocation()
-            if let location = latestLocation {
+            startTrailUpdates()
+            if let location = latestLocation, shouldStore(location, trigger: "location") {
                 appendSample(trigger: "location", location: location)
             }
         case .denied, .restricted:
             recording = false
+            UserDefaults.standard.set(false, forKey: Self.recordingDefaultsKey)
             recordStatus = "Allow location to record samples."
         @unknown default:
             recording = false
+            UserDefaults.standard.set(false, forKey: Self.recordingDefaultsKey)
             recordStatus = "Location is unavailable."
+        }
+    }
+
+    /// Location updates stop when iOS suspends the app unless recording
+    /// asked for background delivery. Restart them when the app is active.
+    func handleScenePhase(_ phase: ScenePhase) {
+        guard recording else { return }
+        if phase == .active || phase == .background {
+            startTrailUpdates()
         }
     }
 
@@ -315,7 +333,7 @@ final class FieldLocator: NSObject, ObservableObject {
         recordedCount = 0
         lastRecordedLocation = nil
         recordStatus = recording
-            ? "Recording while this app is open. The log is empty."
+            ? "Recording as you move. The log is empty."
             : "Off. Turn on to save a sample when you move."
     }
 
@@ -328,30 +346,66 @@ final class FieldLocator: NSObject, ObservableObject {
         guard recording else { return }
         switch status {
         case .authorizedAlways, .authorizedWhenInUse:
-            trail.startUpdatingLocation()
+            startTrailUpdates()
+            if let location = latestLocation, shouldStore(location, trigger: "location") {
+                appendSample(trigger: "location", location: location)
+            }
         case .denied, .restricted:
             recording = false
-            trail.stopUpdatingLocation()
+            UserDefaults.standard.set(false, forKey: Self.recordingDefaultsKey)
+            stopTrailUpdates()
             recordStatus = "Allow location to record samples."
         default:
             break
         }
     }
 
+    private func startTrailUpdates() {
+        // Background delivery keeps the trail alive after the screen locks
+        // or the person switches apps. The blue indicator stays on while
+        // recording is using location in the background.
+        trail.allowsBackgroundLocationUpdates = true
+        trail.showsBackgroundLocationIndicator = true
+        trail.pausesLocationUpdatesAutomatically = false
+        trail.startUpdatingLocation()
+        trail.startMonitoringSignificantLocationChanges()
+    }
+
+    private func stopTrailUpdates() {
+        trail.stopUpdatingLocation()
+        trail.stopMonitoringSignificantLocationChanges()
+        trail.allowsBackgroundLocationUpdates = false
+    }
+
     private func noteTrail(_ location: CLLocation) {
         latestLocation = location
         guard recording else { return }
-        if location.horizontalAccuracy > 100 { return }
-        guard Date().timeIntervalSince(lastRecordedAt) >= 5 else { return }
-        let movedFarEnough = lastRecordedLocation.map { location.distance(from: $0) >= 20 } ?? true
-        guard movedFarEnough else { return }
+        guard shouldStore(location, trigger: "location") else { return }
         appendSample(trigger: "location", location: location)
     }
 
     private func noteMotion(_ magnitude: Double) {
-        guard recording, magnitude >= 0.2, let location = latestLocation else { return }
-        guard Date().timeIntervalSince(lastRecordedAt) >= 15 else { return }
+        guard recording, let location = latestLocation else { return }
+        let age = Date().timeIntervalSince(location.timestamp)
+        guard RecordingPolicy.shouldRecordMotion(
+            magnitude: magnitude,
+            secondsSinceLastSample: Date().timeIntervalSince(lastRecordedAt),
+            locationAge: age
+        ) else { return }
         appendSample(trigger: "motion", location: location)
+    }
+
+    private func shouldStore(_ location: CLLocation, trigger: String) -> Bool {
+        let moved = lastRecordedLocation.map { location.distance(from: $0) }
+        let elapsed = location.timestamp.timeIntervalSince(lastRecordedAt)
+        if trigger == "location" {
+            return RecordingPolicy.shouldRecordLocation(
+                accuracy: location.horizontalAccuracy,
+                movedMeters: moved,
+                secondsSinceLastSample: elapsed
+            )
+        }
+        return true
     }
 
     private func appendSample(trigger: String, location: CLLocation) {
@@ -379,12 +433,16 @@ final class FieldLocator: NSObject, ObservableObject {
         ].joined(separator: ",")
         Self.appendLine(line)
         lastRecordedLocation = location
-        lastRecordedAt = Date()
+        lastRecordedAt = location.timestamp
         recordedCount += 1
-        if recordedCount > 0 {
+        if recording {
+            recordStatus = "Recording. \(recordedCount) samples kept on this iPhone."
+        } else if recordedCount > 0 {
             recordStatus = "\(recordedCount) samples kept on this iPhone."
         }
     }
+
+    private static let recordingDefaultsKey = "magnetic-strength-recording"
 
     private static var logURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -398,9 +456,23 @@ final class FieldLocator: NSObject, ObservableObject {
     }()
 
     private static func countStoredRows() -> Int {
-        guard let text = try? String(contentsOf: logURL, encoding: .utf8) else { return 0 }
+        storedRows().count
+    }
+
+    private static func storedRows() -> [Substring] {
+        guard let text = try? String(contentsOf: logURL, encoding: .utf8) else { return [] }
         let rows = text.split(whereSeparator: \.isNewline).filter { !$0.isEmpty }
-        return max(0, rows.count - 1)
+        guard rows.count > 1 else { return [] }
+        return Array(rows.dropFirst())
+    }
+
+    private static func lastStoredLocation() -> CLLocation? {
+        guard let last = storedRows().last else { return nil }
+        let fields = last.split(separator: ",", omittingEmptySubsequences: false)
+        guard fields.count >= 4,
+              let latitude = Double(fields[2]),
+              let longitude = Double(fields[3]) else { return nil }
+        return CLLocation(latitude: latitude, longitude: longitude)
     }
 
     private static func appendLine(_ line: String) {
@@ -454,7 +526,9 @@ extension FieldLocator: CLLocationManagerDelegate {
         Task { @MainActor in
             #if os(iOS)
             if manager === self.trail {
-                self.noteTrail(location)
+                for update in locations {
+                    self.noteTrail(update)
+                }
                 return
             }
             #endif
@@ -468,7 +542,7 @@ extension FieldLocator: CLLocationManagerDelegate {
             #if os(iOS)
             if manager === self.trail {
                 if self.recording, code != .locationUnknown {
-                    self.recordStatus = "Location is unavailable. Turn on Location Services and keep the app open."
+                    self.recordStatus = "Location is unavailable. Turn on Location Services so recording can continue."
                 }
                 return
             }

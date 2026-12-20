@@ -4,6 +4,7 @@ import UIKit
 struct StrengthView: View {
     @StateObject private var locator = FieldLocator()
     @State private var exportLog: LogExport?
+    @Environment(\.scenePhase) private var scenePhase
 
     private let paper = Color(red: 230 / 255, green: 223 / 255, blue: 210 / 255)
     private let ink = Color(red: 28 / 255, green: 36 / 255, blue: 48 / 255)
@@ -67,6 +68,9 @@ struct StrengthView: View {
         .sheet(item: $exportLog) { export in
             ShareSheet(url: export.url)
         }
+        .onChange(of: scenePhase) { phase in
+            locator.handleScenePhase(phase)
+        }
     }
 
     private var recordControls: some View {
@@ -87,7 +91,7 @@ struct StrengthView: View {
                 .foregroundStyle(muted)
                 .padding(.top, 6)
 
-            Text("Samples stay on this iPhone until you save. Choose Google Drive in the share sheet and sign in if it asks, or keep the file in Files.")
+            Text("Recording continues if you lock the screen or leave the app. Samples stay on this iPhone until you save. Choose Google Drive in the share sheet and sign in if it asks, or keep the file in Files.")
                 .font(.system(size: 13))
                 .foregroundStyle(muted)
                 .fixedSize(horizontal: false, vertical: true)
