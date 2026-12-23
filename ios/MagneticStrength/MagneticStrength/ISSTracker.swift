@@ -7,10 +7,13 @@ import Foundation
 final class ISSTracker: ObservableObject {
     @Published var above = false
     @Published var elevation: Double?
-    @Published var status = "ISS tracking starts after this iPhone has a location."
+    @Published var status = "Checking the ISS position…"
+
+    /// Called on the main actor after every position check.
+    var onUpdate: (() -> Void)?
 
     private var observer: CLLocation?
-    private var timer: Timer?
+    private var poll: Task<Void, Never>?
     private var fetching = false
     private var lastElevation: Double?
 
@@ -21,22 +24,18 @@ final class ISSTracker: ObservableObject {
     }
 
     func start() {
-        guard timer == nil else {
-            Task { await fetch() }
-            return
-        }
-        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                await self.fetch()
+        guard poll == nil else { return }
+        poll = Task { @MainActor in
+            while !Task.isCancelled {
+                await fetch()
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
             }
         }
-        Task { await fetch() }
     }
 
     func stop() {
-        timer?.invalidate()
-        timer = nil
+        poll?.cancel()
+        poll = nil
     }
 
     private func fetch() async {
@@ -48,27 +47,29 @@ final class ISSTracker: ObservableObject {
             let (data, response) = try await URLSession.shared.data(from: url)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
             guard (200..<300).contains(code) else {
-                noteUnavailable()
+                noteUnavailable("ISS position is unavailable (HTTP \(code)).")
                 return
             }
             let position = try JSONDecoder().decode(ISSPosition.self, from: data)
             apply(position)
         } catch {
-            noteUnavailable()
+            noteUnavailable("ISS position is unavailable. \(error.localizedDescription)")
         }
     }
 
     /// A failed download is not the station setting. Keep the last elevation
     /// so a pass already underway is not closed by a network error.
-    private func noteUnavailable() {
-        status = "ISS position is unavailable."
+    private func noteUnavailable(_ message: String) {
+        status = message
+        onUpdate?()
     }
 
     private func apply(_ position: ISSPosition) {
         guard let observer else {
-            status = "ISS tracking starts after this iPhone has a location."
+            status = "ISS position received. Waiting for this iPhone’s location."
             above = false
             elevation = nil
+            onUpdate?()
             return
         }
         let altitude = observer.verticalAccuracy >= 0 ? observer.ellipsoidalAltitude : 0
@@ -90,10 +91,11 @@ final class ISSTracker: ObservableObject {
         above = ISSGeometry.isAbove(elevationDegrees: nextElevation)
         let angle = String(format: "%.0f", nextElevation)
         if above {
-            status = "ISS is above this iPhone · elevation \(angle)°."
+            status = "ISS is above this iPhone · elevation \(angle)°. The light is blinking."
         } else {
-            status = "ISS elevation \(angle)°. The light blinks when the station is above this iPhone."
+            status = "ISS elevation \(angle)°. The light stays steady until the station is above 10°."
         }
+        onUpdate?()
     }
 }
 

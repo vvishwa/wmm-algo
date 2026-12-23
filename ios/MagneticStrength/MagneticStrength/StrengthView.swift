@@ -45,9 +45,9 @@ struct StrengthView: View {
             .tint(oxide)
             .disabled(locator.pending)
 
-            recordControls
-
             issBanner
+
+            recordControls
 
             Text("The large number is the modeled field. Delta is the root-mean-square of the north, east, and down differences. A recording and each ISS pass stay on this iPhone until you save them.")
                 .font(.system(size: 13))
@@ -69,6 +69,9 @@ struct StrengthView: View {
         .background(paper.ignoresSafeArea())
         .sheet(item: $exportLog) { export in
             ShareSheet(urls: export.urls)
+        }
+        .onAppear {
+            locator.prepareISSTracking()
         }
         .onChange(of: scenePhase) { phase in
             locator.handleScenePhase(phase)
@@ -113,7 +116,7 @@ struct StrengthView: View {
 
             .buttonStyle(.bordered)
             .tint(oxide)
-            .disabled(locator.recordedCount == 0 && locator.issPassCount == 0)
+            .disabled(locator.recordedCount == 0 && !locator.issLogReady)
             .padding(.top, 12)
 
             Button {
@@ -123,7 +126,7 @@ struct StrengthView: View {
                     .font(.system(size: 15, weight: .semibold))
                     .frame(maxWidth: .infinity)
             }
-            .disabled(locator.recordedCount == 0 && locator.issPassCount == 0)
+            .disabled(locator.recordedCount == 0 && !locator.issLogReady)
             .padding(.top, 4)
         }
     }
