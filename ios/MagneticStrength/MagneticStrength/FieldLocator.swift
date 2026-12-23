@@ -22,6 +22,8 @@ final class FieldLocator: NSObject, ObservableObject {
     @Published var maxComponentDelta = ""
     @Published var phoneNote: String?
     @Published var issAbove = false
+    /// Elevation, in degrees, at or above which the ISS light blinks and a pass is logged.
+    @Published var issAboveDegrees = Int(ISSGeometry.aboveElevationDegrees)
     @Published var issStatus = "ISS tracking starts after this iPhone has a location."
     @Published var issPassCount = 0
     @Published var issPassStatus = "ISS passes are logged after this iPhone has a location."
@@ -70,6 +72,9 @@ final class FieldLocator: NSObject, ObservableObject {
         iss.onUpdate = { [weak self] in
             self?.applyISSUpdate()
         }
+        let savedAbove = UserDefaults.standard.object(forKey: Self.issAboveDefaultsKey) as? Int
+        issAboveDegrees = ISSGeometry.sanitizedAboveDegrees(savedAbove ?? Int(ISSGeometry.aboveElevationDegrees))
+        iss.setAboveDegrees(issAboveDegrees)
         #endif
         // A hundred metres is plenty: the main field barely changes across a city block,
         // and the watch gets a fix sooner than it does at best GPS accuracy.
@@ -121,6 +126,15 @@ final class FieldLocator: NSObject, ObservableObject {
         if latestLocation == nil, !pending, !hasReading {
             locate()
         }
+    }
+
+    /// The light and the pass log both use this angle. A change is kept on the iPhone.
+    func setISSAboveDegrees(_ degrees: Int) {
+        let next = ISSGeometry.sanitizedAboveDegrees(degrees)
+        guard next != issAboveDegrees else { return }
+        issAboveDegrees = next
+        UserDefaults.standard.set(next, forKey: Self.issAboveDefaultsKey)
+        iss.setAboveDegrees(next)
     }
     #endif
 
@@ -392,10 +406,10 @@ final class FieldLocator: NSObject, ObservableObject {
         }
     }
 
-    /// Record a pass when the station rises through 10° and again when it sets.
+    /// Record a pass when the station rises through the chosen angle and again when it sets.
     /// The row is written when the pass starts and completed when it ends.
     private func noteISSElevation(_ elevation: Double) {
-        let isAbove = ISSGeometry.isAbove(elevationDegrees: elevation)
+        let isAbove = ISSGeometry.isAbove(elevationDegrees: elevation, thresholdDegrees: Double(issAboveDegrees))
         switch ISSPassLog.event(wasAbove: issWasAbove, isAbove: isAbove) {
         case .started:
             beginISSPass(elevation: elevation)
@@ -720,6 +734,7 @@ final class FieldLocator: NSObject, ObservableObject {
 
     private static let recordingDefaultsKey = "magnetic-strength-recording"
     private static let openISSPassDefaultsKey = "magnetic-strength-open-iss-pass"
+    private static let issAboveDefaultsKey = "magnetic-strength-iss-above-degrees"
 
     private static var logURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -834,7 +849,7 @@ final class FieldLocator: NSObject, ObservableObject {
 }
 
 #if os(iOS)
-/// A pass that has started and has not yet dropped below 10°.
+/// A pass that has started and has not yet dropped below the chosen angle.
 private struct OpenISSPass: Codable {
     var startedAt: Date
     var maxElevation: Double

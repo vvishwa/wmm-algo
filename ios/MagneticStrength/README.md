@@ -16,7 +16,7 @@ The position, the magnetometer sample, and any recording stay on the iPhone unti
 - **iPhone sees** — the total field from the phone’s magnetometer, in microteslas.
 - **Delta** — root-mean-square of the north, east, and down differences, in microteslas.
 - **Max component** — the component difference with the largest magnitude, with a sign.
-- **ISS** — the station’s position is downloaded, and a light blinks when the ISS is at least 10° above the horizon from this iPhone. The status shows the elevation even when the station is below that angle, and the light stays steady then. The phone’s location stays on the device. When the station rises through 10°, the iPhone writes the pass to `iss-pass-log.csv`. The row is completed with the end, duration, and highest elevation when the station drops back below 10°.
+- **ISS** — the station’s position is downloaded, and a light blinks when the ISS is at or above the chosen elevation from this iPhone. The menu runs from −10° to 10° in steps of 2°, and it starts at 10°. The status shows the elevation even when the station is below that angle, and the light stays steady then. The phone’s location stays on the device. When the station rises through the chosen angle, the iPhone writes the pass to `iss-pass-log.csv`. The row is completed with the end, duration, and highest elevation when the station drops back below that angle.
 
 If the horizontal part of the modeled field is under 6,000 nanoteslas, the screen says compass direction is uncertain. Under 2,000 nanoteslas, it says a compass is not reliable there.
 
@@ -24,7 +24,7 @@ If the horizontal part of the modeled field is under 6,000 nanoteslas, the scree
 
 **Save to Google Drive or Files.** This opens the iPhone share sheet for the movement log, the ISS pass log, or both. Choose Google Drive and sign in if Drive asks, or save the files in Files. The app does not upload a log by itself. **Clear log** deletes those files from the phone.
 
-ISS checks start when the screen opens, and the app asks for a location so it can compute the elevation. Pass logging does not need **Record as I move**. A pass is written when the station rises above 10° and completed when it sets. If the app is closed during a pass, the open pass is kept and finished on the next check. While the app is in the background, ISS checks continue if recording is already using location.
+ISS checks start when the screen opens, and the app asks for a location so it can compute the elevation. Pass logging does not need **Record as I move**. A pass is written when the station rises above the chosen angle and completed when it drops back below that angle. If the app is closed during a pass, the open pass is kept and finished on the next check. While the app is in the background, ISS checks continue if recording is already using location.
 
 **Apple Watch.** The same install includes a watch app. The watch uses its own location and shows the modeled field there. It does not read a magnetometer and it does not record a log.
 

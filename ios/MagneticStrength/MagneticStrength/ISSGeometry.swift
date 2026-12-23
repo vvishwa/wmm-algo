@@ -2,8 +2,15 @@ import Foundation
 
 /// Where the ISS sits in the sky above a point on Earth.
 enum ISSGeometry {
-    /// Elevation at or above this angle counts as the station being above the iPhone.
+    /// Default elevation, in degrees, at or above which the station counts as above the iPhone.
     static let aboveElevationDegrees = 10.0
+    /// Menu choices for that angle: −10° through 10°, in steps of 2°.
+    static let aboveChoices: [Int] = Array(stride(from: -10, through: 10, by: 2))
+
+    /// Keep a saved or chosen angle on the menu. Anything else falls back to 10°.
+    static func sanitizedAboveDegrees(_ value: Int) -> Int {
+        aboveChoices.contains(value) ? value : Int(aboveElevationDegrees)
+    }
 
     static func elevationDegrees(
         observerLatitude: Double,
@@ -35,8 +42,8 @@ enum ISSGeometry {
         return atan2(up, horizontal) * 180 / .pi
     }
 
-    static func isAbove(elevationDegrees: Double) -> Bool {
-        elevationDegrees >= aboveElevationDegrees
+    static func isAbove(elevationDegrees: Double, thresholdDegrees: Double = aboveElevationDegrees) -> Bool {
+        elevationDegrees >= thresholdDegrees
     }
 
     /// Spherical Earth is enough for an overhead check. Distances are kilometres.

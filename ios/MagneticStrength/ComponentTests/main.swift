@@ -50,6 +50,25 @@ let overhead = ISSGeometry.elevationDegrees(
 )
 expect(overhead > 89, "the ISS directly overhead is near 90 degrees")
 expect(ISSGeometry.isAbove(elevationDegrees: overhead), "an overhead pass counts as above the iPhone")
+expect(
+    ISSGeometry.aboveChoices == [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10],
+    "the ISS angle menu runs from -10 to 10 in steps of 2"
+)
+expect(ISSGeometry.sanitizedAboveDegrees(10) == 10, "10 degrees stays on the menu")
+expect(ISSGeometry.sanitizedAboveDegrees(-10) == -10, "-10 degrees stays on the menu")
+expect(ISSGeometry.sanitizedAboveDegrees(3) == 10, "an angle outside the menu falls back to 10")
+expect(
+    ISSGeometry.isAbove(elevationDegrees: -4, thresholdDegrees: -6),
+    "a station above the chosen angle counts as above"
+)
+expect(
+    !ISSGeometry.isAbove(elevationDegrees: -8, thresholdDegrees: -6),
+    "a station below the chosen angle is not above"
+)
+expect(
+    ISSGeometry.isAbove(elevationDegrees: -6, thresholdDegrees: -6),
+    "the chosen angle itself counts as above"
+)
 
 let opposite = ISSGeometry.elevationDegrees(
     observerLatitude: 47.62,
