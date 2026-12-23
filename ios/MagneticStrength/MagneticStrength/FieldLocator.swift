@@ -1,5 +1,6 @@
 import CoreLocation
 #if os(iOS)
+import Combine
 import CoreMotion
 #endif
 import SwiftUI
@@ -16,9 +17,13 @@ final class FieldLocator: NSObject, ObservableObject {
     @Published var hasReading = false
     /// Total field the iPhone magnetometer measures, in microteslas, one decimal.
     @Published var phoneMicrotesla = ""
-    /// iPhone minus the model, in microteslas, with a sign.
+    /// Root-mean-square of the north, east, and down deltas, in microteslas.
     @Published var deltaMicrotesla = ""
+    /// Component delta with the largest magnitude, in microteslas, with a sign.
+    @Published var maxComponentDelta = ""
     @Published var phoneNote: String?
+    @Published var issAbove = false
+    @Published var issStatus = "ISS tracking starts after this iPhone has a location."
     @Published var hasPhoneReading = false
     /// Opt-in log of magnetometer samples when the phone moves. iPhone only.
     @Published var recording = false
@@ -33,10 +38,21 @@ final class FieldLocator: NSObject, ObservableObject {
     private let motion = CMMotionManager()
     private let trail = CLLocationManager()
     private var modeledMicrotesla: Double?
+    private var modeledNorth: Double?
+    private var modeledEast: Double?
+    private var modeledDown: Double?
+    private var modeledDeclination: Double?
     private var lastPhoneMicrotesla: Double?
+    private var lastPhoneNorth: Double?
+    private var lastPhoneEast: Double?
+    private var lastPhoneDown: Double?
+    private var lastDelta: FieldDelta.Result?
     private var lastRecordedLocation: CLLocation?
     private var lastRecordedAt = Date.distantPast
     private var latestLocation: CLLocation?
+    private var motionFrame: CMAttitudeReferenceFrame?
+    private let iss = ISSTracker()
+    private var issWatch: Set<AnyCancellable> = []
     #endif
 
     override init() {
@@ -48,6 +64,18 @@ final class FieldLocator: NSObject, ObservableObject {
         trail.distanceFilter = RecordingPolicy.minimumMoveMeters
         trail.activityType = .other
         trail.pausesLocationUpdatesAutomatically = false
+        iss.$above
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                self?.issAbove = value
+            }
+            .store(in: &issWatch)
+        iss.$status
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                self?.issStatus = value
+            }
+            .store(in: &issWatch)
         #endif
         // A hundred metres is plenty: the main field barely changes across a city block,
         // and the watch gets a fix sooner than it does at best GPS accuracy.
@@ -161,8 +189,13 @@ final class FieldLocator: NSObject, ObservableObject {
             #if os(iOS)
             latestLocation = location
             modeledMicrotesla = total / 1000
+            modeledNorth = reading.field.north / 1000
+            modeledEast = reading.field.east / 1000
+            modeledDown = reading.field.down / 1000
+            modeledDeclination = reading.field.declination
             publishDelta()
             startPhoneField()
+            startISSTracking(location)
             #endif
             return true
         } catch {
@@ -187,6 +220,7 @@ final class FieldLocator: NSObject, ObservableObject {
             }
             motion.deviceMotionUpdateInterval = 0.5
             motion.showsDeviceMovementDisplay = true
+            motionFrame = frame
             motion.startDeviceMotionUpdates(using: frame, to: .main) { [weak self] data, error in
                 Task { @MainActor in
                     guard let self else { return }
@@ -210,7 +244,8 @@ final class FieldLocator: NSObject, ObservableObject {
                         x: field.x,
                         y: field.y,
                         z: field.z,
-                        uncalibrated: data.magneticField.accuracy == .uncalibrated
+                        uncalibrated: data.magneticField.accuracy == .uncalibrated,
+                        motion: data
                     )
                     self.noteMotion(motionMagnitude)
                 }
@@ -221,6 +256,7 @@ final class FieldLocator: NSObject, ObservableObject {
             hasPhoneReading = false
             phoneMicrotesla = ""
             deltaMicrotesla = ""
+            maxComponentDelta = ""
             phoneNote = "This iPhone is not reporting a magnetic field."
             return
         }
@@ -236,7 +272,7 @@ final class FieldLocator: NSObject, ObservableObject {
                 }
                 guard let data else { return }
                 let field = data.magneticField
-                self.recordPhoneField(x: field.x, y: field.y, z: field.z, uncalibrated: true)
+                self.recordPhoneField(x: field.x, y: field.y, z: field.z, uncalibrated: true, motion: nil)
             }
         }
     }
@@ -245,6 +281,9 @@ final class FieldLocator: NSObject, ObservableObject {
     /// arbitrary frame is intentionally excluded: it reports a zero field.
     private static func magnetometerReferenceFrame() -> CMAttitudeReferenceFrame? {
         let available = CMMotionManager.availableAttitudeReferenceFrames()
+        if available.contains(.xTrueNorthZVertical) {
+            return .xTrueNorthZVertical
+        }
         if available.contains(.xMagneticNorthZVertical) {
             return .xMagneticNorthZVertical
         }
@@ -261,7 +300,13 @@ final class FieldLocator: NSObject, ObservableObject {
         return nsError.domain == CMErrorDomain && nsError.code == 101
     }
 
-    private func recordPhoneField(x: Double, y: Double, z: Double, uncalibrated: Bool) {
+    private func recordPhoneField(
+        x: Double,
+        y: Double,
+        z: Double,
+        uncalibrated: Bool,
+        motion: CMDeviceMotion?
+    ) {
         // Before calibration the calibrated field is exactly (0, 0, 0).
         // Showing that as 0 µT hides the fact that no sample exists yet.
         if uncalibrated && x == 0 && y == 0 && z == 0 {
@@ -275,15 +320,99 @@ final class FieldLocator: NSObject, ObservableObject {
         phoneMicrotesla = String(format: "%.1f", micro)
         hasPhoneReading = true
         phoneNote = uncalibrated ? "Move the iPhone in a figure eight so it can calibrate." : nil
+        if let motion, let components = Self.northEastDown(from: motion, frame: motionFrame, declination: modeledDeclination) {
+            lastPhoneNorth = components.north
+            lastPhoneEast = components.east
+            lastPhoneDown = components.down
+        } else {
+            lastPhoneNorth = nil
+            lastPhoneEast = nil
+            lastPhoneDown = nil
+        }
         publishDelta()
     }
 
     private func publishDelta() {
-        guard let phone = lastPhoneMicrotesla, let model = modeledMicrotesla else {
+        guard let phoneNorth = lastPhoneNorth,
+              let phoneEast = lastPhoneEast,
+              let phoneDown = lastPhoneDown,
+              let modelNorth = modeledNorth,
+              let modelEast = modeledEast,
+              let modelDown = modeledDown else {
             deltaMicrotesla = ""
+            maxComponentDelta = ""
+            lastDelta = nil
             return
         }
-        deltaMicrotesla = String(format: "%+.1f", phone - model)
+        let result = FieldDelta.compare(
+            phoneNorth: phoneNorth,
+            phoneEast: phoneEast,
+            phoneDown: phoneDown,
+            modelNorth: modelNorth,
+            modelEast: modelEast,
+            modelDown: modelDown
+        )
+        lastDelta = result
+        deltaMicrotesla = String(format: "%.1f", result.rms)
+        maxComponentDelta = String(format: "%+.1f", result.maxComponent)
+    }
+
+    private func startISSTracking(_ location: CLLocation) {
+        iss.updateObserver(location)
+        issAbove = iss.above
+        issStatus = iss.status
+    }
+
+    /// Rotate the device-frame magnetometer sample into north, east, and down.
+    /// Core Motion’s north frames use x north, y west, and z up.
+    private static func northEastDown(
+        from motion: CMDeviceMotion,
+        frame: CMAttitudeReferenceFrame?,
+        declination: Double?
+    ) -> (north: Double, east: Double, down: Double)? {
+        guard let frame else { return nil }
+        let field = motion.magneticField.field
+        let gravity = motion.gravity
+        let matrix = motion.attitude.rotationMatrix
+        let transposed = (
+            x: matrix.m11 * field.x + matrix.m21 * field.y + matrix.m31 * field.z,
+            y: matrix.m12 * field.x + matrix.m22 * field.y + matrix.m32 * field.z,
+            z: matrix.m13 * field.x + matrix.m23 * field.y + matrix.m33 * field.z
+        )
+        let direct = (
+            x: matrix.m11 * field.x + matrix.m12 * field.y + matrix.m13 * field.z,
+            y: matrix.m21 * field.x + matrix.m22 * field.y + matrix.m23 * field.z,
+            z: matrix.m31 * field.x + matrix.m32 * field.y + matrix.m33 * field.z
+        )
+        let gravityTransposed = (
+            x: matrix.m11 * gravity.x + matrix.m21 * gravity.y + matrix.m31 * gravity.z,
+            y: matrix.m12 * gravity.x + matrix.m22 * gravity.y + matrix.m32 * gravity.z,
+            z: matrix.m13 * gravity.x + matrix.m23 * gravity.y + matrix.m33 * gravity.z
+        )
+        let gravityDirect = (
+            x: matrix.m11 * gravity.x + matrix.m12 * gravity.y + matrix.m13 * gravity.z,
+            y: matrix.m21 * gravity.x + matrix.m22 * gravity.y + matrix.m23 * gravity.z,
+            z: matrix.m31 * gravity.x + matrix.m32 * gravity.y + matrix.m33 * gravity.z
+        )
+        let reference: (x: Double, y: Double, z: Double)
+        if abs(gravityTransposed.z + 1) <= abs(gravityDirect.z + 1) {
+            reference = transposed
+        } else {
+            reference = direct
+        }
+        var north = reference.x
+        var east = -reference.y
+        let down = -reference.z
+        if frame == .xMagneticNorthZVertical, let declination {
+            let radians = declination * .pi / 180
+            let magneticNorth = north
+            let magneticEast = east
+            north = magneticNorth * cos(radians) - magneticEast * sin(radians)
+            east = magneticNorth * sin(radians) + magneticEast * cos(radians)
+        } else if frame != .xTrueNorthZVertical && frame != .xMagneticNorthZVertical {
+            return nil
+        }
+        return (north, east, down)
     }
 
     func setRecording(_ on: Bool) {
@@ -379,6 +508,7 @@ final class FieldLocator: NSObject, ObservableObject {
 
     private func noteTrail(_ location: CLLocation) {
         latestLocation = location
+        startISSTracking(location)
         guard recording else { return }
         guard shouldStore(location, trigger: "location") else { return }
         appendSample(trigger: "location", location: location)
@@ -414,12 +544,7 @@ final class FieldLocator: NSObject, ObservableObject {
         let accuracy = location.horizontalAccuracy >= 0 ? String(format: "%.0f", location.horizontalAccuracy) : ""
         let modelText = modeledMicrotesla.map { String(format: "%.1f", $0) } ?? ""
         let phoneText = lastPhoneMicrotesla.map { String(format: "%.1f", $0) } ?? ""
-        let deltaText: String
-        if let phone = lastPhoneMicrotesla, let model = modeledMicrotesla {
-            deltaText = String(format: "%+.1f", phone - model)
-        } else {
-            deltaText = ""
-        }
+        let deltaText = lastDelta.map { String(format: "%.1f", $0.rms) } ?? ""
         let line = [
             Self.timestamp.string(from: Date()),
             trigger,

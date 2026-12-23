@@ -47,7 +47,9 @@ struct StrengthView: View {
 
             recordControls
 
-            Text("The large number is the modeled field. Delta is the iPhone minus that model. A recording stays on this iPhone until you save it.")
+            issBanner
+
+            Text("The large number is the modeled field. Delta is the root-mean-square of the north, east, and down differences. A recording stays on this iPhone until you save it.")
                 .font(.system(size: 13))
                 .foregroundStyle(muted)
                 .multilineTextAlignment(.center)
@@ -181,6 +183,12 @@ struct StrengthView: View {
                 sensorValue(title: "Delta", value: locator.deltaMicrotesla, color: oxide)
             }
             .padding(.top, 18)
+            if !locator.maxComponentDelta.isEmpty {
+                Text("Max component \(locator.maxComponentDelta) µT")
+                    .font(.system(size: 15))
+                    .foregroundStyle(oxide)
+                    .padding(.top, 6)
+            }
             if let phoneNote = locator.phoneNote {
                 Text(phoneNote)
                     .font(.system(size: 13))
@@ -193,6 +201,23 @@ struct StrengthView: View {
                 .foregroundStyle(muted)
                 .padding(.top, 18)
         }
+    }
+
+    private var issBanner: some View {
+        HStack(alignment: .center, spacing: 10) {
+            TimelineView(.periodic(from: .now, by: 0.45)) { context in
+                let lit = locator.issAbove && Int(context.date.timeIntervalSince1970 / 0.45) % 2 == 0
+                Circle()
+                    .fill(locator.issAbove ? oxide : muted.opacity(0.35))
+                    .opacity(locator.issAbove ? (lit ? 1 : 0.18) : 1)
+                    .frame(width: 14, height: 14)
+            }
+            Text(locator.issStatus)
+                .font(.system(size: 13))
+                .foregroundStyle(muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 16)
     }
 
     private func sensorValue(title: String, value: String, color: Color) -> some View {
