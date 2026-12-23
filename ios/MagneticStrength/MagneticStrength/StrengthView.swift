@@ -49,7 +49,7 @@ struct StrengthView: View {
 
             issBanner
 
-            Text("The large number is the modeled field. Delta is the root-mean-square of the north, east, and down differences. A recording stays on this iPhone until you save it.")
+            Text("The large number is the modeled field. Delta is the root-mean-square of the north, east, and down differences. A recording and each ISS pass stay on this iPhone until you save them.")
                 .font(.system(size: 13))
                 .foregroundStyle(muted)
                 .multilineTextAlignment(.center)
@@ -68,7 +68,7 @@ struct StrengthView: View {
         }
         .background(paper.ignoresSafeArea())
         .sheet(item: $exportLog) { export in
-            ShareSheet(url: export.url)
+            ShareSheet(urls: export.urls)
         }
         .onChange(of: scenePhase) { phase in
             locator.handleScenePhase(phase)
@@ -100,8 +100,9 @@ struct StrengthView: View {
                 .padding(.top, 6)
 
             Button {
-                if let url = locator.logFileURL() {
-                    exportLog = LogExport(url: url)
+                let urls = locator.logFileURLs()
+                if !urls.isEmpty {
+                    exportLog = LogExport(urls: urls)
                 }
             } label: {
                 Text("Save to Google Drive or Files")
@@ -112,7 +113,7 @@ struct StrengthView: View {
 
             .buttonStyle(.bordered)
             .tint(oxide)
-            .disabled(locator.recordedCount == 0)
+            .disabled(locator.recordedCount == 0 && locator.issPassCount == 0)
             .padding(.top, 12)
 
             Button {
@@ -122,7 +123,7 @@ struct StrengthView: View {
                     .font(.system(size: 15, weight: .semibold))
                     .frame(maxWidth: .infinity)
             }
-            .disabled(locator.recordedCount == 0)
+            .disabled(locator.recordedCount == 0 && locator.issPassCount == 0)
             .padding(.top, 4)
         }
     }
@@ -218,6 +219,11 @@ struct StrengthView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 16)
+        Text(locator.issPassStatus)
+            .font(.system(size: 13))
+            .foregroundStyle(muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 6)
     }
 
     private func sensorValue(title: String, value: String, color: Color) -> some View {
@@ -242,14 +248,14 @@ struct StrengthView: View {
 
 private struct LogExport: Identifiable {
     let id = UUID()
-    let url: URL
+    let urls: [URL]
 }
 
 private struct ShareSheet: UIViewControllerRepresentable {
-    let url: URL
+    let urls: [URL]
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        UIActivityViewController(activityItems: urls, applicationActivities: nil)
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}

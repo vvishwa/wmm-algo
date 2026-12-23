@@ -24,6 +24,8 @@ final class FieldLocator: NSObject, ObservableObject {
     @Published var phoneNote: String?
     @Published var issAbove = false
     @Published var issStatus = "ISS tracking starts after this iPhone has a location."
+    @Published var issPassCount = 0
+    @Published var issPassStatus = "ISS passes are logged after this iPhone has a location."
     @Published var hasPhoneReading = false
     /// Opt-in log of magnetometer samples when the phone moves. iPhone only.
     @Published var recording = false
@@ -53,6 +55,8 @@ final class FieldLocator: NSObject, ObservableObject {
     private var motionFrame: CMAttitudeReferenceFrame?
     private let iss = ISSTracker()
     private var issWatch: Set<AnyCancellable> = []
+    private var issWasAbove: Bool?
+    private var openISSPass: OpenISSPass?
     #endif
 
     override init() {
@@ -76,6 +80,13 @@ final class FieldLocator: NSObject, ObservableObject {
                 self?.issStatus = value
             }
             .store(in: &issWatch)
+        iss.$elevation
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                guard let value else { return }
+                self?.noteISSElevation(value)
+            }
+            .store(in: &issWatch)
         #endif
         // A hundred metres is plenty: the main field barely changes across a city block,
         // and the watch gets a fix sooner than it does at best GPS accuracy.
@@ -85,6 +96,7 @@ final class FieldLocator: NSObject, ObservableObject {
         manager.desiredAccuracy = kCLLocationAccuracyBest
         #endif
         #if os(iOS)
+        restoreISSPasses()
         Task { @MainActor in
             self.restoreSavedSamples()
         }
@@ -98,9 +110,21 @@ final class FieldLocator: NSObject, ObservableObject {
         if recordedCount > 0 {
             recordStatus = "\(recordedCount) samples kept on this iPhone."
         }
+        restoreISSPasses()
         if UserDefaults.standard.bool(forKey: Self.recordingDefaultsKey) {
             setRecording(true)
         }
+    }
+
+    /// Load completed passes, and any pass that was still open when the app last ran.
+    /// A pass already started in this session is left alone.
+    private func restoreISSPasses() {
+        issPassCount = Self.countStoredISSPasses()
+        if openISSPass == nil, let saved = Self.loadOpenISSPass() {
+            openISSPass = saved
+            issWasAbove = true
+        }
+        publishISSPassStatus()
     }
     #endif
 
@@ -361,6 +385,100 @@ final class FieldLocator: NSObject, ObservableObject {
         iss.updateObserver(location)
         issAbove = iss.above
         issStatus = iss.status
+        if let elevation = iss.elevation {
+            noteISSElevation(elevation)
+        } else {
+            publishISSPassStatus()
+        }
+    }
+
+    /// Record a pass when the station rises through 10° and again when it sets.
+    /// The row is written when the pass ends, with the highest elevation seen.
+    private func noteISSElevation(_ elevation: Double) {
+        let isAbove = ISSGeometry.isAbove(elevationDegrees: elevation)
+        switch ISSPassLog.event(wasAbove: issWasAbove, isAbove: isAbove) {
+        case .started:
+            beginISSPass(elevation: elevation)
+        case .continued:
+            continueISSPass(elevation: elevation)
+        case .ended:
+            finishISSPass()
+        case .none:
+            break
+        }
+        issWasAbove = isAbove
+        publishISSPassStatus()
+    }
+
+    private func beginISSPass(elevation: Double) {
+        let location = latestLocation
+        let altitude = (location?.verticalAccuracy ?? -1) >= 0 ? (location?.ellipsoidalAltitude ?? 0) : 0
+        openISSPass = OpenISSPass(
+            startedAt: Date(),
+            maxElevation: elevation,
+            latitude: location?.coordinate.latitude ?? 0,
+            longitude: location?.coordinate.longitude ?? 0,
+            altitudeM: altitude
+        )
+        persistOpenISSPass()
+    }
+
+    private func continueISSPass(elevation: Double) {
+        guard var pass = openISSPass else {
+            beginISSPass(elevation: elevation)
+            return
+        }
+        if elevation > pass.maxElevation {
+            pass.maxElevation = elevation
+            openISSPass = pass
+            persistOpenISSPass()
+        }
+    }
+
+    private func finishISSPass() {
+        guard let pass = openISSPass else { return }
+        let endedAt = Date()
+        let duration = max(0, endedAt.timeIntervalSince(pass.startedAt))
+        let line = [
+            Self.timestamp.string(from: pass.startedAt),
+            Self.timestamp.string(from: endedAt),
+            String(format: "%.0f", duration),
+            String(format: "%.1f", pass.maxElevation),
+            String(format: "%.6f", pass.latitude),
+            String(format: "%.6f", pass.longitude),
+            String(format: "%.1f", pass.altitudeM),
+        ].joined(separator: ",")
+        Self.appendISSPassLine(line)
+        openISSPass = nil
+        UserDefaults.standard.removeObject(forKey: Self.openISSPassDefaultsKey)
+        issPassCount += 1
+    }
+
+    private func persistOpenISSPass() {
+        guard let pass = openISSPass, let data = try? JSONEncoder().encode(pass) else { return }
+        UserDefaults.standard.set(data, forKey: Self.openISSPassDefaultsKey)
+    }
+
+    private func publishISSPassStatus() {
+        if latestLocation == nil && issPassCount == 0 && openISSPass == nil {
+            issPassStatus = "ISS passes are logged after this iPhone has a location."
+            return
+        }
+        if openISSPass != nil {
+            if issPassCount == 0 {
+                issPassStatus = "Logging this ISS pass on this iPhone."
+            } else {
+                issPassStatus = "Logging this ISS pass. \(issPassCount) earlier passes kept on this iPhone."
+            }
+            return
+        }
+        if issPassCount == 0 {
+            issPassStatus = "Each ISS pass over this iPhone is logged here."
+        } else if issPassCount == 1 {
+            issPassStatus = "1 ISS pass kept on this iPhone."
+        } else {
+            issPassStatus = "\(issPassCount) ISS passes kept on this iPhone."
+        }
     }
 
     /// Rotate the device-frame magnetometer sample into north, east, and down.
@@ -450,25 +568,43 @@ final class FieldLocator: NSObject, ObservableObject {
 
     /// Location updates stop when iOS suspends the app unless recording
     /// asked for background delivery. Restart them when the app is active.
+    /// ISS checks also resume so a pass can still be logged.
     func handleScenePhase(_ phase: ScenePhase) {
+        #if os(iOS)
+        if phase == .active, latestLocation != nil {
+            iss.start()
+        }
         guard recording else { return }
         if phase == .active || phase == .background {
             startTrailUpdates()
         }
+        #endif
     }
 
     func clearLog() {
         try? FileManager.default.removeItem(at: Self.logURL)
+        try? FileManager.default.removeItem(at: Self.issPassLogURL)
         recordedCount = 0
         lastRecordedLocation = nil
+        issPassCount = 0
+        openISSPass = nil
+        issWasAbove = issAbove
+        UserDefaults.standard.removeObject(forKey: Self.openISSPassDefaultsKey)
         recordStatus = recording
             ? "Recording as you move. The log is empty."
             : "Off. Turn on to save a sample when you move."
+        publishISSPassStatus()
     }
 
-    func logFileURL() -> URL? {
-        guard recordedCount > 0, FileManager.default.fileExists(atPath: Self.logURL.path) else { return nil }
-        return Self.logURL
+    func logFileURLs() -> [URL] {
+        var urls: [URL] = []
+        if recordedCount > 0, FileManager.default.fileExists(atPath: Self.logURL.path) {
+            urls.append(Self.logURL)
+        }
+        if issPassCount > 0, FileManager.default.fileExists(atPath: Self.issPassLogURL.path) {
+            urls.append(Self.issPassLogURL)
+        }
+        return urls
     }
 
     private func trailAuthorization(_ status: CLAuthorizationStatus) {
@@ -568,10 +704,16 @@ final class FieldLocator: NSObject, ObservableObject {
     }
 
     private static let recordingDefaultsKey = "magnetic-strength-recording"
+    private static let openISSPassDefaultsKey = "magnetic-strength-open-iss-pass"
 
     private static var logURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("magnetic-strength-log.csv")
+    }
+
+    private static var issPassLogURL: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("iss-pass-log.csv")
     }
 
     private static let timestamp: ISO8601DateFormatter = {
@@ -614,6 +756,37 @@ final class FieldLocator: NSObject, ObservableObject {
             try? handle.write(contentsOf: data)
         }
     }
+
+    private static func countStoredISSPasses() -> Int {
+        storedISSPassRows().count
+    }
+
+    private static func storedISSPassRows() -> [Substring] {
+        guard let text = try? String(contentsOf: issPassLogURL, encoding: .utf8) else { return [] }
+        let rows = text.split(whereSeparator: \.isNewline).filter { !$0.isEmpty }
+        guard rows.count > 1 else { return [] }
+        return Array(rows.dropFirst())
+    }
+
+    private static func loadOpenISSPass() -> OpenISSPass? {
+        guard let data = UserDefaults.standard.data(forKey: openISSPassDefaultsKey) else { return nil }
+        return try? JSONDecoder().decode(OpenISSPass.self, from: data)
+    }
+
+    private static func appendISSPassLine(_ line: String) {
+        let url = issPassLogURL
+        if !FileManager.default.fileExists(atPath: url.path) {
+            let header = "start,end,duration_s,max_elevation_deg,latitude,longitude,altitude_m\n"
+            try? (header + line + "\n").data(using: .utf8)?.write(to: url, options: .atomic)
+            return
+        }
+        guard let handle = try? FileHandle(forWritingTo: url) else { return }
+        defer { try? handle.close() }
+        _ = try? handle.seekToEnd()
+        if let data = (line + "\n").data(using: .utf8) {
+            try? handle.write(contentsOf: data)
+        }
+    }
     #endif
 
     private static func grouped(_ value: Int) -> String {
@@ -623,6 +796,17 @@ final class FieldLocator: NSObject, ObservableObject {
         return formatter.string(from: NSNumber(value: value)) ?? String(value)
     }
 }
+
+#if os(iOS)
+/// A pass that has started and has not yet dropped below 10°.
+private struct OpenISSPass: Codable {
+    var startedAt: Date
+    var maxElevation: Double
+    var latitude: Double
+    var longitude: Double
+    var altitudeM: Double
+}
+#endif
 
 extension FieldLocator: CLLocationManagerDelegate {
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

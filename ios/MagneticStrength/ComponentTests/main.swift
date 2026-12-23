@@ -62,4 +62,29 @@ let opposite = ISSGeometry.elevationDegrees(
 expect(opposite < 0, "the ISS on the far side of Earth is below the horizon")
 expect(!ISSGeometry.isAbove(elevationDegrees: opposite), "a station below the horizon is not above the iPhone")
 
+expect(
+    ISSPassLog.event(wasAbove: nil, isAbove: true) == .started,
+    "opening the app while the ISS is already up starts a pass"
+)
+expect(
+    ISSPassLog.event(wasAbove: nil, isAbove: false) == .none,
+    "the first check below 10 degrees is not a pass"
+)
+expect(
+    ISSPassLog.event(wasAbove: false, isAbove: true) == .started,
+    "rising through 10 degrees starts a pass"
+)
+expect(
+    ISSPassLog.event(wasAbove: true, isAbove: true) == .continued,
+    "staying above 10 degrees continues the same pass"
+)
+expect(
+    ISSPassLog.event(wasAbove: true, isAbove: false) == .ended,
+    "dropping below 10 degrees ends the pass"
+)
+expect(
+    ISSPassLog.event(wasAbove: false, isAbove: false) == .none,
+    "staying below 10 degrees is not a pass"
+)
+
 print("Component tests passed")
