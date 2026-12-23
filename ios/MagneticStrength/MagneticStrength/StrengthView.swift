@@ -223,6 +223,23 @@ struct StrengthView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, 16)
+            HStack(alignment: .center, spacing: 8) {
+                Text("Blink when ISS is above")
+                    .font(.system(size: 13))
+                    .foregroundStyle(muted)
+                Spacer(minLength: 8)
+                Picker("ISS elevation", selection: Binding(
+                    get: { locator.issAboveDegrees },
+                    set: { locator.setISSAboveDegrees($0) }
+                )) {
+                    ForEach(ISSGeometry.aboveChoices, id: \.self) { degrees in
+                        Text("\(degrees)°").tag(degrees)
+                    }
+                }
+                .pickerStyle(.menu)
+                .tint(oxide)
+            }
+            .padding(.top, 10)
             Text(locator.issPassStatus)
                 .font(.system(size: 13))
                 .foregroundStyle(muted)

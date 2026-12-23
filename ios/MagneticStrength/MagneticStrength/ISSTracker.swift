@@ -16,6 +16,12 @@ final class ISSTracker: ObservableObject {
     private var poll: Task<Void, Never>?
     private var fetching = false
     private var lastElevation: Double?
+    private var aboveDegrees = Int(ISSGeometry.aboveElevationDegrees)
+
+    func setAboveDegrees(_ degrees: Int) {
+        aboveDegrees = ISSGeometry.sanitizedAboveDegrees(degrees)
+        refreshFromLastElevation()
+    }
 
     func updateObserver(_ location: CLLocation) {
         observer = location
@@ -88,12 +94,12 @@ final class ISSTracker: ObservableObject {
     private func refreshFromLastElevation() {
         guard let nextElevation = lastElevation else { return }
         elevation = nextElevation
-        above = ISSGeometry.isAbove(elevationDegrees: nextElevation)
+        above = ISSGeometry.isAbove(elevationDegrees: nextElevation, thresholdDegrees: Double(aboveDegrees))
         let angle = String(format: "%.0f", nextElevation)
         if above {
             status = "ISS is above this iPhone · elevation \(angle)°. The light is blinking."
         } else {
-            status = "ISS elevation \(angle)°. The light stays steady until the station is above 10°."
+            status = "ISS elevation \(angle)°. The light stays steady until the station is above \(aboveDegrees)°."
         }
         onUpdate?()
     }
