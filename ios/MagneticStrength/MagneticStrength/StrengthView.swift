@@ -205,25 +205,27 @@ struct StrengthView: View {
     }
 
     private var issBanner: some View {
-        HStack(alignment: .center, spacing: 10) {
-            TimelineView(.periodic(from: .now, by: 0.45)) { context in
-                let lit = locator.issAbove && Int(context.date.timeIntervalSince1970 / 0.45) % 2 == 0
-                Circle()
-                    .fill(locator.issAbove ? oxide : muted.opacity(0.35))
-                    .opacity(locator.issAbove ? (lit ? 1 : 0.18) : 1)
-                    .frame(width: 14, height: 14)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 10) {
+                TimelineView(.periodic(from: .now, by: 0.45)) { context in
+                    let lit = locator.issAbove && Int(context.date.timeIntervalSince1970 / 0.45) % 2 == 0
+                    Circle()
+                        .fill(locator.issAbove ? oxide : muted.opacity(0.35))
+                        .opacity(locator.issAbove ? (lit ? 1 : 0.18) : 1)
+                        .frame(width: 14, height: 14)
+                }
+                Text(locator.issStatus)
+                    .font(.system(size: 13))
+                    .foregroundStyle(muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(locator.issStatus)
+            .padding(.top, 16)
+            Text(locator.issPassStatus)
                 .font(.system(size: 13))
                 .foregroundStyle(muted)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
         }
-        .padding(.top, 16)
-        Text(locator.issPassStatus)
-            .font(.system(size: 13))
-            .foregroundStyle(muted)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 6)
     }
 
     private func sensorValue(title: String, value: String, color: Color) -> some View {
