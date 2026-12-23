@@ -32,7 +32,7 @@ Open the home page and tap **Use my location**. Allow location when the iPhone a
 
 ## App Store
 
-The native iPhone app is in `ios/MagneticStrength`. It asks for this phone’s location and evaluates the World Magnetic Model on the device. Under that number it shows the field this iPhone’s magnetometer measures, and the delta of iPhone minus model. Nearby metal changes the iPhone number and the delta.
+The native iPhone app is in `ios/MagneticStrength`. It asks for this phone’s location and evaluates the World Magnetic Model on the device. Under that number it shows the field this iPhone’s magnetometer measures, and a component-wise delta: the north, east, and down differences are squared, summed, divided by 3, and square-rooted. The next line is the largest component difference. Nearby metal changes the iPhone number and the delta. A light blinks when the ISS is above this iPhone.
 
 **Record as I move** is off until you turn it on. It stores a sample when you move about 20 metres or when the phone starts moving. Recording continues if you lock the screen or leave the app. Each row has the time, why it was stored, the position, the model, the iPhone reading, and the delta. The log stays on the iPhone. **Save to Google Drive or Files** opens the share sheet: choose Google Drive and sign in if it asks, or save the file in Files. The app does not upload the log on its own. The model sources are compiled into the iPhone and Watch targets, and each coefficient file is copied into that app bundle as a resource. The installed app reads `WMM_2025.COF` and the other model files from its own bundle. The Xcode project does not depend on a Swift package product or any other external library, and it does not pin an Xcode or SDK version. The deployment floor is iOS 16 and watchOS 9.
 
@@ -42,7 +42,7 @@ The same Xcode project builds an Apple Watch app and embeds it in the iPhone app
 
 On a Mac, open `ios/MagneticStrength/MagneticStrength.xcodeproj` in Xcode. Signing already uses team `693NQ98E2J` for both the MagneticStrength and MagneticStrengthWatch targets. Leave the iPhone bundle id as `com.vvishwa.magneticstrength` (or change both ids together before you create the store record). Product → Archive, then Distribute App → App Store Connect.
 
-In App Store Connect, answer the privacy questions as data not collected: location is used only on the phone or the watch, and the magnetometer reading stays on the iPhone until you choose to save the file yourself. Recording may keep using location while the screen is locked; that position still stays on the iPhone. Category is Utilities. The app does not use encryption beyond the system libraries, so export compliance is already set to no.
+In App Store Connect, answer the privacy questions as data not collected: location is used only on the phone or the watch, and the magnetometer reading stays on the iPhone until you choose to save the file yourself. Recording may keep using location while the screen is locked; that position still stays on the iPhone. The app downloads the ISS position and compares it with the phone’s location on the device. Category is Utilities. The app does not use encryption beyond the system libraries, so export compliance is already set to no.
 
 The model tests for that app run with Swift:
 

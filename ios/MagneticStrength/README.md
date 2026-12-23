@@ -2,7 +2,7 @@
 
 Magnetic Strength is an iPhone app. It shows the modeled strength of Earth’s main magnetic field where the phone is, then sets that number next to the field the iPhone’s own magnetometer measures.
 
-The large number is the World Magnetic Model. It is the field the model expects at that latitude, longitude, height, and date. It is not a compass heading, and nearby metal does not change it. The smaller **iPhone sees** number is what the phone measures. **Delta** is the iPhone reading minus the model. A positive delta means the phone reads higher than the model. Nearby metal, the phone’s own hardware, and local geology show up there.
+The large number is the World Magnetic Model. It is the field the model expects at that latitude, longitude, height, and date. It is not a compass heading, and nearby metal does not change it. The smaller **iPhone sees** number is what the phone measures. **Delta** compares the iPhone and the model one component at a time, north, east, and down. Each difference is squared, those squares are added, the sum is divided by 3, and the square root is the delta. The next line is the component difference with the largest magnitude. Nearby metal, the phone’s own hardware, and local geology show up there.
 
 The position, the magnetometer sample, and any recording stay on the iPhone until you choose to save a file.
 
@@ -14,7 +14,9 @@ The position, the magnetometer sample, and any recording stay on the iPhone unti
 - **Place** — latitude, longitude, and the reported horizontal accuracy.
 - **Model line** — which coefficient file was used, and the declination in degrees.
 - **iPhone sees** — the total field from the phone’s magnetometer, in microteslas.
-- **Delta** — iPhone minus model, in microteslas, with a sign.
+- **Delta** — root-mean-square of the north, east, and down differences, in microteslas.
+- **Max component** — the component difference with the largest magnitude, with a sign.
+- **ISS** — the station’s position is downloaded, and a light blinks when the ISS is at least 10° above the horizon from this iPhone. The phone’s location stays on the device.
 
 If the horizontal part of the modeled field is under 6,000 nanoteslas, the screen says compass direction is uncertain. Under 2,000 nanoteslas, it says a compass is not reliable there.
 
