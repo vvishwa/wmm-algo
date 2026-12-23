@@ -14,6 +14,7 @@
 		B10000000000000000000009 /* FieldDelta.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000009 /* FieldDelta.swift */; };
 		B10000000000000000000010 /* ISSGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000010 /* ISSGeometry.swift */; };
 		B10000000000000000000011 /* ISSTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* ISSTracker.swift */; };
+		B10000000000000000000012 /* ISSPassLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000012 /* ISSPassLog.swift */; };
 		B10000000000000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000004 /* Assets.xcassets */; };
 		B10000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000005 /* PrivacyInfo.xcprivacy */; };
 		B20000000000000000000001 /* MagneticStrengthWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000001 /* MagneticStrengthWatchApp.swift */; };
@@ -77,6 +78,7 @@
 		F10000000000000000000009 /* FieldDelta.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldDelta.swift; sourceTree = "<group>"; };
 		F10000000000000000000010 /* ISSGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISSGeometry.swift; sourceTree = "<group>"; };
 		F10000000000000000000011 /* ISSTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISSTracker.swift; sourceTree = "<group>"; };
+		F10000000000000000000012 /* ISSPassLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISSPassLog.swift; sourceTree = "<group>"; };
 		F10000000000000000000006 /* MagneticStrength.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MagneticStrength.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F20000000000000000000001 /* MagneticStrengthWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagneticStrengthWatchApp.swift; sourceTree = "<group>"; };
 		F20000000000000000000002 /* WatchStrengthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStrengthView.swift; sourceTree = "<group>"; };
@@ -131,6 +133,7 @@
 				F10000000000000000000009 /* FieldDelta.swift */,
 				F10000000000000000000010 /* ISSGeometry.swift */,
 				F10000000000000000000011 /* ISSTracker.swift */,
+				F10000000000000000000012 /* ISSPassLog.swift */,
 				F10000000000000000000002 /* StrengthView.swift */,
 				F10000000000000000000004 /* Assets.xcassets */,
 				F10000000000000000000005 /* PrivacyInfo.xcprivacy */,
@@ -347,6 +350,7 @@
 				B10000000000000000000009 /* FieldDelta.swift in Sources */,
 				B10000000000000000000010 /* ISSGeometry.swift in Sources */,
 				B10000000000000000000011 /* ISSTracker.swift in Sources */,
+				B10000000000000000000012 /* ISSPassLog.swift in Sources */,
 				B30000000000000000000001 /* Field.swift in Sources */,
 				B30000000000000000000002 /* Catalog.swift in Sources */,
 				B30000000000000000000003 /* Coefficients.swift in Sources */,

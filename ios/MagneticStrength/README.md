@@ -16,13 +16,15 @@ The position, the magnetometer sample, and any recording stay on the iPhone unti
 - **iPhone sees** — the total field from the phone’s magnetometer, in microteslas.
 - **Delta** — root-mean-square of the north, east, and down differences, in microteslas.
 - **Max component** — the component difference with the largest magnitude, with a sign.
-- **ISS** — the station’s position is downloaded, and a light blinks when the ISS is at least 10° above the horizon from this iPhone. The phone’s location stays on the device.
+- **ISS** — the station’s position is downloaded, and a light blinks when the ISS is at least 10° above the horizon from this iPhone. The phone’s location stays on the device. Each time the station rises through that angle and later drops back below it, the iPhone stores one pass: start, end, duration, highest elevation, and the position at the start. The file is `iss-pass-log.csv` on the phone.
 
 If the horizontal part of the modeled field is under 6,000 nanoteslas, the screen says compass direction is uncertain. Under 2,000 nanoteslas, it says a compass is not reliable there.
 
 **Record as I move.** This stays off until you turn it on. It stores a row when you move about 20 metres, or when the phone starts moving and the current position is fresh. Recording continues if you lock the screen or leave the app, and a blue location indicator stays on while that happens. The first row can also be the place already on screen. Each row records the time, whether motion or location triggered it, latitude, longitude, height, accuracy, the model strength, the iPhone strength, and the delta. The file is `magnetic-strength-log.csv` on the phone.
 
-**Save to Google Drive or Files.** This opens the iPhone share sheet. Choose Google Drive and sign in if Drive asks, or save the file in Files. The app does not upload the log by itself. **Clear log** deletes the file from the phone.
+**Save to Google Drive or Files.** This opens the iPhone share sheet for the movement log, the ISS pass log, or both. Choose Google Drive and sign in if Drive asks, or save the files in Files. The app does not upload a log by itself. **Clear log** deletes those files from the phone.
+
+ISS pass logging starts after the iPhone has a location. It does not need **Record as I move**. A pass is written when the station sets. If the app is closed during a pass, the open pass is kept and finished on the next check. While the app is in the background, ISS checks continue if recording is already using location.
 
 **Apple Watch.** The same install includes a watch app. The watch uses its own location and shows the modeled field there. It does not read a magnetometer and it does not record a log.
 
