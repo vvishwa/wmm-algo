@@ -25,8 +25,9 @@ final class ISSTracker: ObservableObject {
             return
         }
         timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                await self?.fetch()
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                await self.fetch()
             }
         }
         Task { await fetch() }
