@@ -16,7 +16,7 @@ The position, the magnetometer sample, and any recording stay on the iPhone unti
 - **iPhone sees** — the total field from the phone’s magnetometer, in microteslas.
 - **Delta** — root-mean-square of the north, east, and down differences, in microteslas.
 - **Max component** — the component difference with the largest magnitude, with a sign.
-- **ISS** — the station’s position is downloaded, and a light blinks when the ISS is at or above the chosen elevation from this iPhone. The menu runs from −10° to 10° in steps of 2°, and it starts at 10°. The status shows the elevation even when the station is below that angle, and the light stays steady then. The phone’s location stays on the device. When the station rises through the chosen angle, the iPhone writes the pass to `iss-pass-log.csv`. The row is completed with the end, duration, and highest elevation when the station drops back below that angle.
+- **ISS** — the station’s position is downloaded, and a light blinks when the ISS is at or above the chosen elevation from this iPhone. The menu runs from 0° to 5° in steps of 1°, and it starts at 5°. That same angle starts and ends both the blinking light and the pass log. The status shows the elevation even when the station is below that angle, and the light stays steady then. The phone’s location stays on the device. When the station rises through the chosen angle, the iPhone writes the pass to `iss-pass-log.csv`. The row is completed with the end, duration, and highest elevation when the station drops back below that angle.
 
 If the horizontal part of the modeled field is under 6,000 nanoteslas, the screen says compass direction is uncertain. Under 2,000 nanoteslas, it says a compass is not reliable there.
 

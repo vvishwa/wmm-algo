@@ -399,19 +399,20 @@ final class FieldLocator: NSObject, ObservableObject {
     }
 
     private func applyISSUpdate() {
-        issAbove = iss.above
         issStatus = iss.status
         if let elevation = iss.elevation {
             noteISSElevation(elevation)
         } else {
+            issAbove = false
             publishISSPassStatus()
         }
     }
 
-    /// Record a pass when the station rises through the chosen angle and again when it sets.
+    /// The chosen angle starts and ends both the blinking light and the pass log.
     /// The row is written when the pass starts and completed when it ends.
     private func noteISSElevation(_ elevation: Double) {
         let isAbove = ISSGeometry.isAbove(elevationDegrees: elevation, thresholdDegrees: Double(issAboveDegrees))
+        issAbove = isAbove
         switch ISSPassLog.event(wasAbove: issWasAbove, isAbove: isAbove) {
         case .started:
             beginISSPass(elevation: elevation)
@@ -496,7 +497,7 @@ final class FieldLocator: NSObject, ObservableObject {
             return
         }
         if issPassCount == 0 {
-            issPassStatus = "No ISS pass yet. A pass is logged when the station rises above 10°."
+            issPassStatus = "No ISS pass yet. A pass is logged when the station rises above \(issAboveDegrees)°."
         } else if issPassCount == 1 {
             issPassStatus = "1 ISS pass kept on this iPhone."
         } else {
