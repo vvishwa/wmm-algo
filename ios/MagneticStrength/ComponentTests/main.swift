@@ -51,23 +51,29 @@ let overhead = ISSGeometry.elevationDegrees(
 expect(overhead > 89, "the ISS directly overhead is near 90 degrees")
 expect(ISSGeometry.isAbove(elevationDegrees: overhead), "an overhead pass counts as above the iPhone")
 expect(
-    ISSGeometry.aboveChoices == [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10],
-    "the ISS angle menu runs from -10 to 10 in steps of 2"
+    ISSGeometry.aboveChoices == [0, 1, 2, 3, 4, 5],
+    "the ISS angle menu runs from 0 to 5 in steps of 1"
 )
-expect(ISSGeometry.sanitizedAboveDegrees(10) == 10, "10 degrees stays on the menu")
-expect(ISSGeometry.sanitizedAboveDegrees(-10) == -10, "-10 degrees stays on the menu")
-expect(ISSGeometry.sanitizedAboveDegrees(3) == 10, "an angle outside the menu falls back to 10")
+expect(ISSGeometry.sanitizedAboveDegrees(0) == 0, "0 degrees stays on the menu")
+expect(ISSGeometry.sanitizedAboveDegrees(5) == 5, "5 degrees stays on the menu")
+expect(ISSGeometry.sanitizedAboveDegrees(3) == 3, "3 degrees stays on the menu")
+expect(ISSGeometry.sanitizedAboveDegrees(-1) == 5, "a negative angle falls back to 5")
+expect(ISSGeometry.sanitizedAboveDegrees(10) == 5, "an angle outside the menu falls back to 5")
 expect(
-    ISSGeometry.isAbove(elevationDegrees: -4, thresholdDegrees: -6),
+    ISSGeometry.isAbove(elevationDegrees: 3, thresholdDegrees: 2),
     "a station above the chosen angle counts as above"
 )
 expect(
-    !ISSGeometry.isAbove(elevationDegrees: -8, thresholdDegrees: -6),
+    !ISSGeometry.isAbove(elevationDegrees: 1, thresholdDegrees: 2),
     "a station below the chosen angle is not above"
 )
 expect(
-    ISSGeometry.isAbove(elevationDegrees: -6, thresholdDegrees: -6),
+    ISSGeometry.isAbove(elevationDegrees: 2, thresholdDegrees: 2),
     "the chosen angle itself counts as above"
+)
+expect(
+    !ISSGeometry.isAbove(elevationDegrees: -1, thresholdDegrees: 0),
+    "a negative elevation stays below a 0 degree threshold"
 )
 
 let opposite = ISSGeometry.elevationDegrees(

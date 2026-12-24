@@ -3,11 +3,11 @@ import Foundation
 /// Where the ISS sits in the sky above a point on Earth.
 enum ISSGeometry {
     /// Default elevation, in degrees, at or above which the station counts as above the iPhone.
-    static let aboveElevationDegrees = 10.0
-    /// Menu choices for that angle: −10° through 10°, in steps of 2°.
-    static let aboveChoices: [Int] = Array(stride(from: -10, through: 10, by: 2))
+    static let aboveElevationDegrees = 5.0
+    /// Menu choices for that angle: 0° through 5°, in steps of 1°.
+    static let aboveChoices: [Int] = Array(stride(from: 0, through: 5, by: 1))
 
-    /// Keep a saved or chosen angle on the menu. Anything else falls back to 10°.
+    /// Keep a saved or chosen angle on the menu. Anything else falls back to 5°.
     static func sanitizedAboveDegrees(_ value: Int) -> Int {
         aboveChoices.contains(value) ? value : Int(aboveElevationDegrees)
     }
