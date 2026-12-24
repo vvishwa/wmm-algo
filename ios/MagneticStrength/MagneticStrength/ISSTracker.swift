@@ -59,8 +59,17 @@ final class ISSTracker: ObservableObject {
             let position = try JSONDecoder().decode(ISSPosition.self, from: data)
             apply(position)
         } catch {
+            // Stopping or restarting the poll cancels the request in flight.
+            // That is not a failed download, so keep the last elevation and status.
+            if Task.isCancelled || Self.isCancellation(error) { return }
             noteUnavailable("ISS position is unavailable. \(error.localizedDescription)")
         }
+    }
+
+    private static func isCancellation(_ error: Error) -> Bool {
+        if error is CancellationError { return true }
+        let urlError = error as? URLError
+        return urlError?.code == .cancelled
     }
 
     /// A failed download is not the station setting. Keep the last elevation

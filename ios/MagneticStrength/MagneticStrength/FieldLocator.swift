@@ -595,7 +595,6 @@ final class FieldLocator: NSObject, ObservableObject {
     func handleScenePhase(_ phase: ScenePhase) {
         #if os(iOS)
         if phase == .active {
-            iss.stop()
             iss.start()
             if let location = latestLocation {
                 iss.updateObserver(location)
