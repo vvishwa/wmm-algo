@@ -22,8 +22,10 @@ final class FieldLocator: NSObject, ObservableObject {
     @Published var maxComponentDelta = ""
     @Published var phoneNote: String?
     @Published var issAbove = false
+    #if os(iOS)
     /// Elevation, in degrees, at or above which the ISS light blinks and a pass is logged.
     @Published var issAboveDegrees = Int(ISSGeometry.aboveElevationDegrees)
+    #endif
     @Published var issStatus = "ISS tracking starts after this iPhone has a location."
     @Published var issPassCount = 0
     @Published var issPassStatus = "ISS passes are logged after this iPhone has a location."
