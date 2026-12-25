@@ -399,13 +399,32 @@ final class FieldLocator: NSObject, ObservableObject {
     }
 
     private func applyISSUpdate() {
-        issStatus = iss.status
         if let elevation = iss.elevation {
             noteISSElevation(elevation)
+            // Keep a failed download on screen. Otherwise the words follow
+            // the same above/below decision as the flashing light.
+            if iss.status.hasPrefix("ISS position is unavailable") {
+                issStatus = iss.status
+            } else {
+                issStatus = Self.elevationStatus(
+                    elevation: elevation,
+                    above: issAbove,
+                    threshold: issAboveDegrees
+                )
+            }
         } else {
             issAbove = false
+            issStatus = iss.status
             publishISSPassStatus()
         }
+    }
+
+    private static func elevationStatus(elevation: Double, above: Bool, threshold: Int) -> String {
+        let angle = String(format: "%.0f", elevation)
+        if above {
+            return "ISS is above this iPhone · elevation \(angle)°. The light is blinking."
+        }
+        return "ISS elevation \(angle)°. The light stays steady until the station is above \(threshold)°."
     }
 
     /// The chosen angle starts and ends both the blinking light and the pass log.
