@@ -210,13 +210,7 @@ struct StrengthView: View {
     private var issBanner: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 10) {
-                TimelineView(.periodic(from: .now, by: 0.45)) { context in
-                    let lit = locator.issAbove && Int(context.date.timeIntervalSince1970 / 0.45) % 2 == 0
-                    Circle()
-                        .fill(locator.issAbove ? oxide : muted.opacity(0.35))
-                        .opacity(locator.issAbove ? (lit ? 1 : 0.18) : 1)
-                        .frame(width: 14, height: 14)
-                }
+                ISSLight(above: locator.issAbove, lit: oxide, steady: muted.opacity(0.35))
                 Text(locator.issStatus)
                     .font(.system(size: 13))
                     .foregroundStyle(muted)
@@ -265,6 +259,33 @@ struct StrengthView: View {
                     .foregroundStyle(color)
             }
         }
+    }
+}
+
+/// Flashes while the station is above the chosen angle.
+/// A timer drives the flash so the light keeps changing even when the
+/// rest of the screen is redrawn by the magnetometer.
+private struct ISSLight: View {
+    let above: Bool
+    let lit: Color
+    let steady: Color
+    @State private var flashOn = true
+
+    var body: some View {
+        Circle()
+            .fill(above ? lit : steady)
+            .opacity(!above || flashOn ? 1 : 0.15)
+            .frame(width: 18, height: 18)
+            .accessibilityLabel(above ? "ISS light flashing" : "ISS light steady")
+            .task(id: above) {
+                flashOn = true
+                guard above else { return }
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: 450_000_000)
+                    guard !Task.isCancelled else { return }
+                    flashOn.toggle()
+                }
+            }
     }
 }
 
