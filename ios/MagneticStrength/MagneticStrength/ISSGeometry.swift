@@ -48,8 +48,9 @@ enum ISSGeometry {
     }
 
     /// True when the ISS is above the phone and no farther from vertical than the chosen angle.
+    /// A station directly overhead can compute a hair under 90°, so a tiny slack keeps a 0° control able to match.
     static func isAbove(elevationDegrees: Double, thresholdDegrees: Double = aboveElevationDegrees) -> Bool {
-        degreesFromVertical(elevationDegrees: elevationDegrees) <= thresholdDegrees
+        degreesFromVertical(elevationDegrees: elevationDegrees) <= thresholdDegrees + 1e-6
     }
 
     /// Spherical Earth is enough for an overhead check. Distances are kilometres.

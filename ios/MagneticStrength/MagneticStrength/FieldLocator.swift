@@ -425,7 +425,7 @@ final class FieldLocator: NSObject, ObservableObject {
     }
 
     private static func elevationStatus(elevation: Double, above: Bool, threshold: Int) -> String {
-        let angle = String(format: "%.0f", elevation)
+        let angle = String(format: "%.1f", elevation)
         if above {
             return "ISS is within \(threshold)° of vertical · elevation \(angle)°. The light is blinking."
         }

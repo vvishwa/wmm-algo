@@ -34,7 +34,8 @@ final class ISSTracker: ObservableObject {
         poll = Task { @MainActor in
             while !Task.isCancelled {
                 await fetch()
-                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                // A pass within a few degrees of vertical can last only several seconds.
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
             }
         }
     }
@@ -104,7 +105,7 @@ final class ISSTracker: ObservableObject {
         guard let nextElevation = lastElevation else { return }
         elevation = nextElevation
         above = ISSGeometry.isAbove(elevationDegrees: nextElevation, thresholdDegrees: Double(aboveDegrees))
-        let angle = String(format: "%.0f", nextElevation)
+        let angle = String(format: "%.1f", nextElevation)
         if above {
             status = "ISS is within \(aboveDegrees)° of vertical · elevation \(angle)°. The light is blinking."
         } else {
