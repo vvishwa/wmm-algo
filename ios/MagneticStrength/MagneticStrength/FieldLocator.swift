@@ -23,7 +23,7 @@ final class FieldLocator: NSObject, ObservableObject {
     @Published var phoneNote: String?
     @Published var issAbove = false
     #if os(iOS)
-    /// Elevation, in degrees, at or above which the ISS light blinks and a pass is logged.
+    /// Maximum degrees from vertical at which the ISS light blinks and a pass is logged.
     @Published var issAboveDegrees = Int(ISSGeometry.aboveElevationDegrees)
     #endif
     @Published var issStatus = "ISS tracking starts after this iPhone has a location."
@@ -137,6 +137,10 @@ final class FieldLocator: NSObject, ObservableObject {
         issAboveDegrees = next
         UserDefaults.standard.set(next, forKey: Self.issAboveDefaultsKey)
         iss.setAboveDegrees(next)
+        // Re-check the last elevation with the new angle so the light and the pass log change together.
+        if let elevation = iss.elevation {
+            noteISSElevation(elevation)
+        }
     }
     #endif
 
@@ -413,7 +417,8 @@ final class FieldLocator: NSObject, ObservableObject {
                 )
             }
         } else {
-            issAbove = false
+            // No new elevation. Leave the light and the open pass as they are,
+            // so both keep following the last shared decision.
             issStatus = iss.status
             publishISSPassStatus()
         }
@@ -422,13 +427,14 @@ final class FieldLocator: NSObject, ObservableObject {
     private static func elevationStatus(elevation: Double, above: Bool, threshold: Int) -> String {
         let angle = String(format: "%.0f", elevation)
         if above {
-            return "ISS is above this iPhone · elevation \(angle)°. The light is blinking."
+            return "ISS is within \(threshold)° of vertical · elevation \(angle)°. The light is blinking."
         }
-        return "ISS elevation \(angle)°. The light stays steady until the station is above \(threshold)°."
+        return "ISS elevation \(angle)°. The light stays steady until the station is within \(threshold)° of vertical."
     }
 
-    /// The chosen angle starts and ends both the blinking light and the pass log.
-    /// The row is written when the pass starts and completed when it ends.
+    /// One decision drives both the flashing light and the pass log:
+    /// the station is within the chosen angle of vertical.
+    /// The row is written when that becomes true and completed when it becomes false.
     private func noteISSElevation(_ elevation: Double) {
         let isAbove = ISSGeometry.isAbove(elevationDegrees: elevation, thresholdDegrees: Double(issAboveDegrees))
         issAbove = isAbove
@@ -441,6 +447,15 @@ final class FieldLocator: NSObject, ObservableObject {
             finishISSPass()
         case .none:
             break
+        }
+        // A restored pass can still be open from the last run. Close it or keep it
+        // from this same decision, so the log never stays open while the light is steady.
+        if isAbove {
+            if openISSPass == nil {
+                beginISSPass(elevation: elevation)
+            }
+        } else if openISSPass != nil {
+            finishISSPass()
         }
         issWasAbove = isAbove
         publishISSPassStatus()
@@ -507,7 +522,7 @@ final class FieldLocator: NSObject, ObservableObject {
             issPassStatus = "ISS passes are logged after this iPhone has a location."
             return
         }
-        if openISSPass != nil {
+        if issAbove, openISSPass != nil {
             if issPassCount == 0 {
                 issPassStatus = "Logging this ISS pass on this iPhone."
             } else {
@@ -516,7 +531,7 @@ final class FieldLocator: NSObject, ObservableObject {
             return
         }
         if issPassCount == 0 {
-            issPassStatus = "No ISS pass yet. A pass is logged when the station rises above \(issAboveDegrees)°."
+            issPassStatus = "No ISS pass yet. A pass is logged when the station comes within \(issAboveDegrees)° of vertical."
         } else if issPassCount == 1 {
             issPassStatus = "1 ISS pass kept on this iPhone."
         } else {
@@ -870,7 +885,7 @@ final class FieldLocator: NSObject, ObservableObject {
 }
 
 #if os(iOS)
-/// A pass that has started and has not yet dropped below the chosen angle.
+/// A pass that has started and has not yet moved farther from vertical than the chosen angle.
 private struct OpenISSPass: Codable {
     var startedAt: Date
     var maxElevation: Double

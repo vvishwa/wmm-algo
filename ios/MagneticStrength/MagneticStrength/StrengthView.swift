@@ -218,7 +218,7 @@ struct StrengthView: View {
             }
             .padding(.top, 16)
             HStack(alignment: .center, spacing: 8) {
-                Text("Blink when ISS is above")
+                Text("Blink when ISS is within")
                     .font(.system(size: 13))
                     .foregroundStyle(muted)
                 Spacer(minLength: 8)
@@ -232,6 +232,9 @@ struct StrengthView: View {
                 }
                 .pickerStyle(.menu)
                 .tint(oxide)
+                Text("of vertical")
+                    .font(.system(size: 13))
+                    .foregroundStyle(muted)
             }
             .padding(.top, 10)
             Text(locator.issPassStatus)
@@ -262,7 +265,7 @@ struct StrengthView: View {
     }
 }
 
-/// Flashes while the station is above the chosen angle.
+/// Flashes while the station is within the chosen angle of vertical.
 /// A timer drives the flash so the light keeps changing even when the
 /// rest of the screen is redrawn by the magnetometer.
 private struct ISSLight: View {

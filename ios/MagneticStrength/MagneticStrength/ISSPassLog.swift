@@ -1,7 +1,7 @@
 import Foundation
 
 /// Decides when an ISS pass over this iPhone starts and ends.
-/// A pass is the same condition as the blinking light: elevation at or above the chosen angle.
+/// A pass is the same condition as the blinking light: the station is within the chosen angle of vertical.
 enum ISSPassLog {
     enum Event: Equatable {
         case none
