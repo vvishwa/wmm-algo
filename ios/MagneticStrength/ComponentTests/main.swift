@@ -50,6 +50,10 @@ let overhead = ISSGeometry.elevationDegrees(
 )
 expect(overhead > 89, "the ISS directly overhead is near 90 degrees")
 expect(ISSGeometry.isAbove(elevationDegrees: overhead), "an overhead pass is within the chosen angle of vertical")
+expect(
+    ISSGeometry.isAbove(elevationDegrees: overhead, thresholdDegrees: 0),
+    "a station directly overhead counts when the control is 0"
+)
 expect(ISSGeometry.degreesFromVertical(elevationDegrees: 90) == 0, "straight up is 0 degrees from vertical")
 expect(ISSGeometry.degreesFromVertical(elevationDegrees: 85) == 5, "85 degrees elevation is 5 degrees from vertical")
 expect(
