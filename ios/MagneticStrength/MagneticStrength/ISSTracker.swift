@@ -106,9 +106,9 @@ final class ISSTracker: ObservableObject {
         above = ISSGeometry.isAbove(elevationDegrees: nextElevation, thresholdDegrees: Double(aboveDegrees))
         let angle = String(format: "%.0f", nextElevation)
         if above {
-            status = "ISS is above this iPhone · elevation \(angle)°. The light is blinking."
+            status = "ISS is within \(aboveDegrees)° of vertical · elevation \(angle)°. The light is blinking."
         } else {
-            status = "ISS elevation \(angle)°. The light stays steady until the station is above \(aboveDegrees)°."
+            status = "ISS elevation \(angle)°. The light stays steady until the station is within \(aboveDegrees)° of vertical."
         }
         onUpdate?()
     }

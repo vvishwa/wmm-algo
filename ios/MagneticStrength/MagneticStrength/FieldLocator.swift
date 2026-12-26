@@ -23,7 +23,7 @@ final class FieldLocator: NSObject, ObservableObject {
     @Published var phoneNote: String?
     @Published var issAbove = false
     #if os(iOS)
-    /// Elevation, in degrees, at or above which the ISS light blinks and a pass is logged.
+    /// Maximum degrees from vertical at which the ISS light blinks and a pass is logged.
     @Published var issAboveDegrees = Int(ISSGeometry.aboveElevationDegrees)
     #endif
     @Published var issStatus = "ISS tracking starts after this iPhone has a location."
@@ -422,9 +422,9 @@ final class FieldLocator: NSObject, ObservableObject {
     private static func elevationStatus(elevation: Double, above: Bool, threshold: Int) -> String {
         let angle = String(format: "%.0f", elevation)
         if above {
-            return "ISS is above this iPhone · elevation \(angle)°. The light is blinking."
+            return "ISS is within \(threshold)° of vertical · elevation \(angle)°. The light is blinking."
         }
-        return "ISS elevation \(angle)°. The light stays steady until the station is above \(threshold)°."
+        return "ISS elevation \(angle)°. The light stays steady until the station is within \(threshold)° of vertical."
     }
 
     /// The chosen angle starts and ends both the blinking light and the pass log.
@@ -516,7 +516,7 @@ final class FieldLocator: NSObject, ObservableObject {
             return
         }
         if issPassCount == 0 {
-            issPassStatus = "No ISS pass yet. A pass is logged when the station rises above \(issAboveDegrees)°."
+            issPassStatus = "No ISS pass yet. A pass is logged when the station comes within \(issAboveDegrees)° of vertical."
         } else if issPassCount == 1 {
             issPassStatus = "1 ISS pass kept on this iPhone."
         } else {
@@ -870,7 +870,7 @@ final class FieldLocator: NSObject, ObservableObject {
 }
 
 #if os(iOS)
-/// A pass that has started and has not yet dropped below the chosen angle.
+/// A pass that has started and has not yet moved farther from vertical than the chosen angle.
 private struct OpenISSPass: Codable {
     var startedAt: Date
     var maxElevation: Double
