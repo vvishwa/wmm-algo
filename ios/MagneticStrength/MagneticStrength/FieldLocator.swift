@@ -137,6 +137,10 @@ final class FieldLocator: NSObject, ObservableObject {
         issAboveDegrees = next
         UserDefaults.standard.set(next, forKey: Self.issAboveDefaultsKey)
         iss.setAboveDegrees(next)
+        // Re-check the last elevation with the new angle so the light and the pass log change together.
+        if let elevation = iss.elevation {
+            noteISSElevation(elevation)
+        }
     }
     #endif
 
@@ -413,7 +417,8 @@ final class FieldLocator: NSObject, ObservableObject {
                 )
             }
         } else {
-            issAbove = false
+            // No new elevation. Leave the light and the open pass as they are,
+            // so both keep following the last shared decision.
             issStatus = iss.status
             publishISSPassStatus()
         }
@@ -427,8 +432,9 @@ final class FieldLocator: NSObject, ObservableObject {
         return "ISS elevation \(angle)°. The light stays steady until the station is within \(threshold)° of vertical."
     }
 
-    /// The chosen angle starts and ends both the blinking light and the pass log.
-    /// The row is written when the pass starts and completed when it ends.
+    /// One decision drives both the flashing light and the pass log:
+    /// the station is within the chosen angle of vertical.
+    /// The row is written when that becomes true and completed when it becomes false.
     private func noteISSElevation(_ elevation: Double) {
         let isAbove = ISSGeometry.isAbove(elevationDegrees: elevation, thresholdDegrees: Double(issAboveDegrees))
         issAbove = isAbove
@@ -441,6 +447,15 @@ final class FieldLocator: NSObject, ObservableObject {
             finishISSPass()
         case .none:
             break
+        }
+        // A restored pass can still be open from the last run. Close it or keep it
+        // from this same decision, so the log never stays open while the light is steady.
+        if isAbove {
+            if openISSPass == nil {
+                beginISSPass(elevation: elevation)
+            }
+        } else if openISSPass != nil {
+            finishISSPass()
         }
         issWasAbove = isAbove
         publishISSPassStatus()
@@ -507,7 +522,7 @@ final class FieldLocator: NSObject, ObservableObject {
             issPassStatus = "ISS passes are logged after this iPhone has a location."
             return
         }
-        if openISSPass != nil {
+        if issAbove, openISSPass != nil {
             if issPassCount == 0 {
                 issPassStatus = "Logging this ISS pass on this iPhone."
             } else {
