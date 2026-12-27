@@ -3,11 +3,12 @@ import Foundation
 /// Where the ISS sits in the sky above a point on Earth.
 enum ISSGeometry {
     /// Default maximum difference, in degrees, from straight up above the iPhone.
-    static let aboveElevationDegrees = 5.0
-    /// Menu choices for that difference: 0° through 5°, in steps of 1°.
-    static let aboveChoices: [Int] = Array(stride(from: 0, through: 5, by: 1))
+    /// 60° is the widest choice, so the light and the log get the longest window.
+    static let aboveElevationDegrees = 60.0
+    /// Menu choices for that difference: 10° through 60°, in steps of 10°.
+    static let aboveChoices: [Int] = Array(stride(from: 10, through: 60, by: 10))
 
-    /// Keep a saved or chosen angle on the menu. Anything else falls back to 5°.
+    /// Keep a saved or chosen angle on the menu. Anything else falls back to 60°.
     static func sanitizedAboveDegrees(_ value: Int) -> Int {
         aboveChoices.contains(value) ? value : Int(aboveElevationDegrees)
     }
