@@ -51,38 +51,39 @@ let overhead = ISSGeometry.elevationDegrees(
 expect(overhead > 89, "the ISS directly overhead is near 90 degrees")
 expect(ISSGeometry.isAbove(elevationDegrees: overhead), "an overhead pass is within the chosen angle of vertical")
 expect(
-    ISSGeometry.isAbove(elevationDegrees: overhead, thresholdDegrees: 0),
-    "a station directly overhead counts when the control is 0"
+    ISSGeometry.isAbove(elevationDegrees: overhead, thresholdDegrees: 10),
+    "a station directly overhead counts when the control is 10"
 )
 expect(ISSGeometry.degreesFromVertical(elevationDegrees: 90) == 0, "straight up is 0 degrees from vertical")
-expect(ISSGeometry.degreesFromVertical(elevationDegrees: 85) == 5, "85 degrees elevation is 5 degrees from vertical")
+expect(ISSGeometry.degreesFromVertical(elevationDegrees: 80) == 10, "80 degrees elevation is 10 degrees from vertical")
 expect(
-    ISSGeometry.aboveChoices == [0, 1, 2, 3, 4, 5],
-    "the ISS angle menu runs from 0 to 5 in steps of 1"
+    ISSGeometry.aboveChoices == [10, 20, 30, 40, 50, 60],
+    "the ISS angle menu runs from 10 to 60 in steps of 10"
 )
-expect(ISSGeometry.sanitizedAboveDegrees(0) == 0, "0 degrees stays on the menu")
-expect(ISSGeometry.sanitizedAboveDegrees(5) == 5, "5 degrees stays on the menu")
-expect(ISSGeometry.sanitizedAboveDegrees(3) == 3, "3 degrees stays on the menu")
-expect(ISSGeometry.sanitizedAboveDegrees(-1) == 5, "a negative angle falls back to 5")
-expect(ISSGeometry.sanitizedAboveDegrees(10) == 5, "an angle outside the menu falls back to 5")
+expect(ISSGeometry.sanitizedAboveDegrees(10) == 10, "10 degrees stays on the menu")
+expect(ISSGeometry.sanitizedAboveDegrees(60) == 60, "60 degrees stays on the menu")
+expect(ISSGeometry.sanitizedAboveDegrees(30) == 30, "30 degrees stays on the menu")
+expect(ISSGeometry.sanitizedAboveDegrees(5) == 60, "an old 5 degree setting falls back to 60")
+expect(ISSGeometry.sanitizedAboveDegrees(-1) == 60, "a negative angle falls back to 60")
+expect(ISSGeometry.sanitizedAboveDegrees(70) == 60, "an angle outside the menu falls back to 60")
 expect(
-    ISSGeometry.isAbove(elevationDegrees: 85, thresholdDegrees: 5),
-    "a station 5 degrees from vertical counts when the control is 5"
-)
-expect(
-    !ISSGeometry.isAbove(elevationDegrees: 84, thresholdDegrees: 5),
-    "a station more than 5 degrees from vertical does not count"
+    ISSGeometry.isAbove(elevationDegrees: 80, thresholdDegrees: 10),
+    "a station 10 degrees from vertical counts when the control is 10"
 )
 expect(
-    ISSGeometry.isAbove(elevationDegrees: 90, thresholdDegrees: 0),
-    "straight up counts when the control is 0"
+    !ISSGeometry.isAbove(elevationDegrees: 79, thresholdDegrees: 10),
+    "a station more than 10 degrees from vertical does not count"
 )
 expect(
-    !ISSGeometry.isAbove(elevationDegrees: 89, thresholdDegrees: 0),
-    "1 degree off vertical does not count when the control is 0"
+    ISSGeometry.isAbove(elevationDegrees: 30, thresholdDegrees: 60),
+    "a station 60 degrees from vertical counts when the control is 60"
 )
 expect(
-    !ISSGeometry.isAbove(elevationDegrees: -39, thresholdDegrees: 5),
+    !ISSGeometry.isAbove(elevationDegrees: 29, thresholdDegrees: 60),
+    "a station more than 60 degrees from vertical does not count"
+)
+expect(
+    !ISSGeometry.isAbove(elevationDegrees: -39, thresholdDegrees: 60),
     "a negative elevation is far from vertical"
 )
 

@@ -25,6 +25,8 @@ final class FieldLocator: NSObject, ObservableObject {
     #if os(iOS)
     /// Maximum degrees from vertical at which the ISS light blinks and a pass is logged.
     @Published var issAboveDegrees = Int(ISSGeometry.aboveElevationDegrees)
+    /// Latest station elevation, in degrees. Nil until the first position check.
+    @Published var issElevation: Double?
     #endif
     @Published var issStatus = "ISS tracking starts after this iPhone has a location."
     @Published var issPassCount = 0
@@ -404,6 +406,7 @@ final class FieldLocator: NSObject, ObservableObject {
 
     private func applyISSUpdate() {
         if let elevation = iss.elevation {
+            issElevation = elevation
             noteISSElevation(elevation)
             // Keep a failed download on screen. Otherwise the words follow
             // the same above/below decision as the flashing light.
