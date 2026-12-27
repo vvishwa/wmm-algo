@@ -32,6 +32,7 @@ final class FieldLocator: NSObject, ObservableObject {
     @Published var issLatitude: Double?
     @Published var issLongitude: Double?
     @Published var issAltitudeKm: Double?
+    @Published var issTrajectory: [ISSTrackPoint] = []
     #endif
     @Published var issStatus = "ISS tracking starts after this iPhone has a location."
     @Published var issPassCount = 0
@@ -417,6 +418,7 @@ final class FieldLocator: NSObject, ObservableObject {
             issLatitude = iss.latitude
             issLongitude = iss.longitude
             issAltitudeKm = iss.altitudeKm
+            issTrajectory = iss.trajectory
             noteISSElevation(elevation)
             // Keep a failed download on screen. Otherwise the words follow
             // the same above/below decision as the flashing light.
@@ -432,6 +434,7 @@ final class FieldLocator: NSObject, ObservableObject {
         } else {
             // No new elevation. Leave the light and the open pass as they are,
             // so both keep following the last shared decision.
+            issTrajectory = iss.trajectory
             issStatus = iss.status
             publishISSPassStatus()
         }

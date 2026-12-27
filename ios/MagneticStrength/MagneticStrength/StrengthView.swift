@@ -245,7 +245,8 @@ struct StrengthView: View {
                 issAltitudeKm: locator.issAltitudeKm,
                 elevation: locator.issElevation,
                 limitDegrees: locator.issAboveDegrees,
-                above: locator.issAbove
+                above: locator.issAbove,
+                trajectory: locator.issTrajectory
             )
             Text(locator.issPassStatus)
                 .font(.system(size: 13))
