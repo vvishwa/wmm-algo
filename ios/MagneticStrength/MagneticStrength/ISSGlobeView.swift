@@ -13,28 +13,52 @@ struct ISSGlobePanel: View {
     let elevation: Double?
     let limitDegrees: Int
     let above: Bool
+    @State private var flat = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ISSGlobeRepresentable(
-                observerLatitude: observerLatitude,
-                observerLongitude: observerLongitude,
-                issLatitude: issLatitude,
-                issLongitude: issLongitude,
-                limitDegrees: limitDegrees,
-                above: above
-            )
-            .frame(height: 320)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .accessibilityLabel(caption)
+            Picker("Earth view", selection: $flat) {
+                Text("3D").tag(false)
+                Text("2D").tag(true)
+            }
+            .pickerStyle(.segmented)
+            if flat {
+                ISSFlatMap(
+                    observerLatitude: observerLatitude,
+                    observerLongitude: observerLongitude,
+                    issLatitude: issLatitude,
+                    issLongitude: issLongitude,
+                    above: above
+                )
+                .aspectRatio(2, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .accessibilityLabel(caption)
+            } else {
+                ISSGlobeRepresentable(
+                    observerLatitude: observerLatitude,
+                    observerLongitude: observerLongitude,
+                    issLatitude: issLatitude,
+                    issLongitude: issLongitude,
+                    limitDegrees: limitDegrees,
+                    above: above
+                )
+                .frame(height: 320)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .accessibilityLabel(caption)
+            }
             Text(caption)
                 .font(.system(size: 13))
                 .foregroundStyle(Color(red: 92 / 255, green: 86 / 255, blue: 76 / 255))
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Swipe to turn Earth. Pinch to move closer. The ISS height is enlarged so the angle is easy to see.")
+            Text(flat
+                 ? "2D map of Earth. You and the ISS are marked on the surface."
+                 : "Swipe to turn Earth. Pinch to move closer. The ISS height is enlarged so the angle is easy to see.")
                 .font(.system(size: 12))
                 .foregroundStyle(Color(red: 92 / 255, green: 86 / 255, blue: 76 / 255))
                 .fixedSize(horizontal: false, vertical: true)
+            Text("Earth image: NASA Blue Marble.")
+                .font(.system(size: 11))
+                .foregroundStyle(Color(red: 92 / 255, green: 86 / 255, blue: 76 / 255))
         }
         .padding(.top, 10)
     }
@@ -46,6 +70,61 @@ struct ISSGlobePanel: View {
         let fromVertical = String(format: "%.1f", ISSGeometry.degreesFromVertical(elevationDegrees: elevation))
         let height = issAltitudeKm.map { String(format: "%.0f", $0) } ?? "—"
         return "ISS is \(fromVertical)° from vertical, \(height) km up. The cone is the control, \(limitDegrees)° from vertical."
+    }
+}
+
+/// Flat map of the same Earth image, with this iPhone and the ISS marked.
+private struct ISSFlatMap: View {
+    let observerLatitude: Double?
+    let observerLongitude: Double?
+    let issLatitude: Double?
+    let issLongitude: Double?
+    let above: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .topLeading) {
+                Image("EarthTexture")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+                if let observerLatitude, let observerLongitude, let issLatitude, let issLongitude {
+                    Path { path in
+                        path.move(to: point(latitude: observerLatitude, longitude: observerLongitude, size: geo.size))
+                        path.addLine(to: point(latitude: issLatitude, longitude: issLongitude, size: geo.size))
+                    }
+                    .stroke(above ? Color(red: 141 / 255, green: 52 / 255, blue: 36 / 255) : Color.white.opacity(0.85), lineWidth: 1.5)
+                }
+                if let observerLatitude, let observerLongitude {
+                    marker("You", color: Color(red: 0.95, green: 0.78, blue: 0.32), at: point(latitude: observerLatitude, longitude: observerLongitude, size: geo.size))
+                }
+                if let issLatitude, let issLongitude {
+                    marker("ISS", color: above ? Color(red: 141 / 255, green: 52 / 255, blue: 36 / 255) : Color.white, at: point(latitude: issLatitude, longitude: issLongitude, size: geo.size))
+                }
+            }
+        }
+        .background(Color(red: 18 / 255, green: 28 / 255, blue: 42 / 255))
+    }
+
+    private func point(latitude: Double, longitude: Double, size: CGSize) -> CGPoint {
+        CGPoint(
+            x: CGFloat((longitude + 180) / 360) * size.width,
+            y: CGFloat((90 - latitude) / 180) * size.height
+        )
+    }
+
+    private func marker(_ title: String, color: Color, at point: CGPoint) -> some View {
+        VStack(spacing: 2) {
+            Circle()
+                .fill(color)
+                .frame(width: 10, height: 10)
+            Text(title)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white)
+                .shadow(radius: 1)
+        }
+        .position(point)
     }
 }
 
@@ -301,8 +380,8 @@ private enum EarthMesh {
     }
 
     static func geometry() -> SCNGeometry {
-        let slices = 64
-        let stacks = 32
+        let slices = 96
+        let stacks = 48
         var vertices: [SCNVector3] = []
         var normals: [SCNVector3] = []
         var uvs: [CGPoint] = []
@@ -317,7 +396,8 @@ private enum EarthMesh {
                 let point = point(latitude: lat, longitude: lon, radius: 1)
                 vertices.append(point)
                 normals.append(point)
-                uvs.append(CGPoint(x: CGFloat(u), y: CGFloat(v)))
+                // SceneKit’s texture origin is the bottom of the image. The map’s north is at the top.
+                uvs.append(CGPoint(x: CGFloat(u), y: CGFloat(1 - v)))
             }
         }
 
@@ -338,77 +418,11 @@ private enum EarthMesh {
         let element = SCNGeometryElement(indices: indices, primitiveType: .triangles)
         let geometry = SCNGeometry(sources: [vertexSource, normalSource, uvSource], elements: [element])
         let material = SCNMaterial()
-        material.diffuse.contents = EarthTexture.image()
+        material.diffuse.contents = UIImage(named: "EarthTexture") ?? UIColor(red: 0.07, green: 0.28, blue: 0.48, alpha: 1)
         material.specular.contents = UIColor(white: 0.25, alpha: 1)
         material.shininess = 0.15
         material.locksAmbientWithDiffuse = true
         geometry.materials = [material]
         return geometry
     }
-}
-
-private enum EarthTexture {
-    static func image() -> UIImage {
-        let size = CGSize(width: 1024, height: 512)
-        let renderer = UIGraphicsImageRenderer(size: size)
-        return renderer.image { context in
-            let cg = context.cgContext
-            let ocean = CGGradient(
-                colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                colors: [
-                    UIColor(red: 0.07, green: 0.28, blue: 0.48, alpha: 1).cgColor,
-                    UIColor(red: 0.05, green: 0.18, blue: 0.36, alpha: 1).cgColor
-                ] as CFArray,
-                locations: [0, 1]
-            )
-            if let ocean {
-                cg.drawLinearGradient(ocean, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
-            }
-
-            UIColor(red: 0.33, green: 0.52, blue: 0.28, alpha: 1).setFill()
-            for continent in continents {
-                let path = UIBezierPath()
-                for (index, point) in continent.enumerated() {
-                    let pixel = CGPoint(
-                        x: CGFloat((point.lon + 180) / 360) * size.width,
-                        y: CGFloat((90 - point.lat) / 180) * size.height
-                    )
-                    if index == 0 {
-                        path.move(to: pixel)
-                    } else {
-                        path.addLine(to: pixel)
-                    }
-                }
-                path.close()
-                path.fill()
-            }
-
-            UIColor(red: 0.86, green: 0.91, blue: 0.93, alpha: 0.95).setFill()
-            UIBezierPath(rect: CGRect(x: 0, y: 0, width: size.width, height: 18)).fill()
-            UIBezierPath(rect: CGRect(x: 0, y: size.height - 22, width: size.width, height: 22)).fill()
-        }
-    }
-
-    private struct Place {
-        var lat: Double
-        var lon: Double
-    }
-
-    /// Coarse outlines, enough for the globe to read as Earth.
-    private static let continents: [[Place]] = [
-        // North America
-        [Place(lat: 72, lon: -168), Place(lat: 70, lon: -140), Place(lat: 60, lon: -140), Place(lat: 55, lon: -130), Place(lat: 48, lon: -125), Place(lat: 32, lon: -117), Place(lat: 23, lon: -110), Place(lat: 16, lon: -95), Place(lat: 18, lon: -88), Place(lat: 25, lon: -80), Place(lat: 31, lon: -81), Place(lat: 45, lon: -67), Place(lat: 47, lon: -53), Place(lat: 60, lon: -64), Place(lat: 68, lon: -80), Place(lat: 74, lon: -95), Place(lat: 72, lon: -120)],
-        // South America
-        [Place(lat: 12, lon: -72), Place(lat: 8, lon: -60), Place(lat: -5, lon: -35), Place(lat: -23, lon: -42), Place(lat: -40, lon: -62), Place(lat: -55, lon: -68), Place(lat: -52, lon: -74), Place(lat: -18, lon: -70), Place(lat: -5, lon: -80), Place(lat: 8, lon: -77)],
-        // Africa
-        [Place(lat: 37, lon: -6), Place(lat: 32, lon: 10), Place(lat: 31, lon: 32), Place(lat: 12, lon: 43), Place(lat: -5, lon: 40), Place(lat: -26, lon: 33), Place(lat: -35, lon: 20), Place(lat: -18, lon: 12), Place(lat: 5, lon: 9), Place(lat: 5, lon: -8), Place(lat: 15, lon: -17), Place(lat: 28, lon: -13)],
-        // Europe
-        [Place(lat: 71, lon: 25), Place(lat: 60, lon: 30), Place(lat: 54, lon: 20), Place(lat: 45, lon: 14), Place(lat: 36, lon: -6), Place(lat: 43, lon: -9), Place(lat: 51, lon: -5), Place(lat: 58, lon: -6), Place(lat: 62, lon: 5), Place(lat: 70, lon: 20)],
-        // Asia
-        [Place(lat: 77, lon: 100), Place(lat: 70, lon: 180), Place(lat: 66, lon: 170), Place(lat: 60, lon: 163), Place(lat: 52, lon: 142), Place(lat: 35, lon: 140), Place(lat: 22, lon: 120), Place(lat: 8, lon: 105), Place(lat: 1, lon: 104), Place(lat: 8, lon: 77), Place(lat: 25, lon: 67), Place(lat: 25, lon: 57), Place(lat: 40, lon: 50), Place(lat: 45, lon: 40), Place(lat: 55, lon: 38), Place(lat: 70, lon: 60), Place(lat: 75, lon: 90)],
-        // Australia
-        [Place(lat: -11, lon: 132), Place(lat: -12, lon: 142), Place(lat: -25, lon: 153), Place(lat: -38, lon: 146), Place(lat: -35, lon: 117), Place(lat: -22, lon: 114), Place(lat: -14, lon: 126)],
-        // Greenland
-        [Place(lat: 83, lon: -30), Place(lat: 76, lon: -18), Place(lat: 70, lon: -22), Place(lat: 60, lon: -44), Place(lat: 68, lon: -54), Place(lat: 78, lon: -68), Place(lat: 83, lon: -40)]
-    ]
 }
