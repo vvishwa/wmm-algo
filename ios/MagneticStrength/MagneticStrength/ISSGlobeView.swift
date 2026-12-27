@@ -13,6 +13,7 @@ struct ISSGlobePanel: View {
     let elevation: Double?
     let limitDegrees: Int
     let above: Bool
+    let trajectory: [ISSTrackPoint]
     @State private var flat = false
 
     var body: some View {
@@ -40,7 +41,8 @@ struct ISSGlobePanel: View {
                     issLatitude: issLatitude,
                     issLongitude: issLongitude,
                     limitDegrees: limitDegrees,
-                    above: above
+                    above: above,
+                    trajectory: trajectory
                 )
                 .frame(height: 320)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -52,7 +54,7 @@ struct ISSGlobePanel: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text(flat
                  ? "2D map of Earth. You and the ISS are marked on the surface."
-                 : "Swipe to turn Earth. Pinch to move closer. The ISS height is enlarged so the angle is easy to see.")
+                 : "Swipe to turn Earth. Pinch to move closer. The bright line is the coming orbit. The faint line is the path just flown. The ISS height is enlarged so the angle is easy to see.")
                 .font(.system(size: 12))
                 .foregroundStyle(Color(red: 92 / 255, green: 86 / 255, blue: 76 / 255))
                 .fixedSize(horizontal: false, vertical: true)
@@ -135,6 +137,7 @@ private struct ISSGlobeRepresentable: UIViewRepresentable {
     var issLongitude: Double?
     var limitDegrees: Int
     var above: Bool
+    var trajectory: [ISSTrackPoint]
 
     func makeCoordinator() -> ISSGlobeController {
         ISSGlobeController()
@@ -161,7 +164,8 @@ private struct ISSGlobeRepresentable: UIViewRepresentable {
             issLatitude: issLatitude,
             issLongitude: issLongitude,
             limitDegrees: limitDegrees,
-            above: above
+            above: above,
+            trajectory: trajectory
         )
     }
 }
@@ -226,9 +230,14 @@ private final class ISSGlobeController: NSObject {
         issLatitude: Double?,
         issLongitude: Double?,
         limitDegrees: Int,
-        above: Bool
+        above: Bool,
+        trajectory: [ISSTrackPoint]
     ) {
         globe.childNode(withName: "markers", recursively: false)?.removeFromParentNode()
+        globe.childNode(withName: "trajectory", recursively: false)?.removeFromParentNode()
+        if trajectory.count >= 2 {
+            globe.addChildNode(path(trajectory))
+        }
         let markers = SCNNode()
         markers.name = "markers"
 
@@ -267,6 +276,31 @@ private final class ISSGlobeController: NSObject {
         }
 
         globe.addChildNode(markers)
+    }
+
+    /// Orbit above Earth, plus the ground track on the surface.
+    private func path(_ trajectory: [ISSTrackPoint]) -> SCNNode {
+        let node = SCNNode()
+        node.name = "trajectory"
+        let now = Date().timeIntervalSince1970
+        for index in 1..<trajectory.count {
+            let previous = trajectory[index - 1]
+            let current = trajectory[index]
+            let future = current.timestamp >= now
+            let orbitColor = future
+                ? UIColor(red: 0.98, green: 0.72, blue: 0.28, alpha: 1)
+                : UIColor(white: 0.75, alpha: 0.55)
+            let groundColor = future
+                ? UIColor(red: 0.98, green: 0.72, blue: 0.28, alpha: 0.7)
+                : UIColor(white: 0.8, alpha: 0.35)
+            let orbitStart = EarthMesh.point(latitude: previous.latitude, longitude: previous.longitude, radius: 1.34)
+            let orbitEnd = EarthMesh.point(latitude: current.latitude, longitude: current.longitude, radius: 1.34)
+            let groundStart = EarthMesh.point(latitude: previous.latitude, longitude: previous.longitude, radius: 1.014)
+            let groundEnd = EarthMesh.point(latitude: current.latitude, longitude: current.longitude, radius: 1.014)
+            node.addChildNode(line(from: orbitStart, to: orbitEnd, color: orbitColor))
+            node.addChildNode(line(from: groundStart, to: groundEnd, color: groundColor))
+        }
+        return node
     }
 
     @objc func handlePan(_ gesture: UIPanGestureRecognizer) {

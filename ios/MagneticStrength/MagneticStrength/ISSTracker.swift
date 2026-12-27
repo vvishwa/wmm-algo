@@ -10,6 +10,8 @@ final class ISSTracker: ObservableObject {
     @Published var latitude: Double?
     @Published var longitude: Double?
     @Published var altitudeKm: Double?
+    /// Coming orbit and the path just flown, as latitude and longitude.
+    @Published var trajectory: [ISSTrackPoint] = []
     @Published var status = "Checking the ISS position…"
 
     /// Called on the main actor after every position check.
@@ -20,6 +22,8 @@ final class ISSTracker: ObservableObject {
     private var fetching = false
     private var lastElevation: Double?
     private var aboveDegrees = Int(ISSGeometry.aboveElevationDegrees)
+    private var lastTrajectoryAt = Date.distantPast
+    private var fetchingTrajectory = false
 
     func setAboveDegrees(_ degrees: Int) {
         aboveDegrees = ISSGeometry.sanitizedAboveDegrees(degrees)
@@ -62,6 +66,7 @@ final class ISSTracker: ObservableObject {
             }
             let position = try JSONDecoder().decode(ISSPosition.self, from: data)
             apply(position)
+            Task { await refreshTrajectory() }
         } catch {
             // Stopping or restarting the poll cancels the request in flight.
             // That is not a failed download, so keep the last elevation and status.
@@ -119,10 +124,49 @@ final class ISSTracker: ObservableObject {
         }
         onUpdate?()
     }
+
+    /// One orbit is about 93 minutes. Refresh the drawn path every two minutes.
+    private func refreshTrajectory() async {
+        guard !fetchingTrajectory else { return }
+        guard Date().timeIntervalSince(lastTrajectoryAt) > 120 || trajectory.isEmpty else { return }
+        fetchingTrajectory = true
+        defer { fetchingTrajectory = false }
+        let now = Int(Date().timeIntervalSince1970)
+        let stamps = stride(from: now - 12 * 60, through: now + 93 * 60, by: 3 * 60).map(String.init)
+        var points: [ISSTrackPoint] = []
+        for batch in stride(from: 0, to: stamps.count, by: 20) {
+            let slice = stamps[batch..<min(batch + 20, stamps.count)].joined(separator: ",")
+            guard let url = URL(string: "https://api.wheretheiss.at/v1/satellites/25544/positions?timestamps=\(slice)&units=kilometers") else { return }
+            do {
+                let (data, response) = try await URLSession.shared.data(from: url)
+                let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+                guard (200..<300).contains(code) else { return }
+                let positions = try JSONDecoder().decode([ISSPosition].self, from: data)
+                points.append(contentsOf: positions.map {
+                    ISSTrackPoint(latitude: $0.latitude, longitude: $0.longitude, timestamp: $0.timestamp ?? 0)
+                })
+            } catch {
+                if Task.isCancelled || Self.isCancellation(error) { return }
+                return
+            }
+        }
+        guard points.count >= 2 else { return }
+        trajectory = points.sorted { $0.timestamp < $1.timestamp }
+        lastTrajectoryAt = Date()
+        onUpdate?()
+    }
+}
+
+/// One sample on the ISS path.
+struct ISSTrackPoint: Equatable {
+    var latitude: Double
+    var longitude: Double
+    var timestamp: TimeInterval
 }
 
 private struct ISSPosition: Decodable {
     var latitude: Double
     var longitude: Double
     var altitude: Double
+    var timestamp: TimeInterval?
 }
