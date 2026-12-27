@@ -237,12 +237,15 @@ struct StrengthView: View {
                     .foregroundStyle(muted)
             }
             .padding(.top, 10)
-            ISSSkyPicture(
+            ISSGlobePanel(
+                observerLatitude: locator.observerLatitude,
+                observerLongitude: locator.observerLongitude,
+                issLatitude: locator.issLatitude,
+                issLongitude: locator.issLongitude,
+                issAltitudeKm: locator.issAltitudeKm,
                 elevation: locator.issElevation,
                 limitDegrees: locator.issAboveDegrees,
-                lit: oxide,
-                ink: ink,
-                muted: muted
+                above: locator.issAbove
             )
             Text(locator.issPassStatus)
                 .font(.system(size: 13))
@@ -269,120 +272,6 @@ struct StrengthView: View {
                     .foregroundStyle(color)
             }
         }
-    }
-}
-
-/// Earth, this iPhone, the ISS, and the chosen angle from vertical.
-/// The wedge widens or narrows when the control changes. Not to scale.
-private struct ISSSkyPicture: View {
-    let elevation: Double?
-    let limitDegrees: Int
-    let lit: Color
-    let ink: Color
-    let muted: Color
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Canvas { context, size in
-                draw(context: &context, size: size)
-            }
-            .frame(height: 240)
-            .accessibilityLabel(caption)
-            Text(caption)
-                .font(.system(size: 13))
-                .foregroundStyle(muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.top, 10)
-    }
-
-    private var caption: String {
-        guard let elevation else {
-            return "The picture waits for this iPhone’s location and the ISS position. The shaded wedge is \(limitDegrees)° from vertical."
-        }
-        let fromVertical = ISSGeometry.degreesFromVertical(elevationDegrees: elevation)
-        let issAngle = String(format: "%.1f", fromVertical)
-        return "ISS is \(issAngle)° from vertical. The shaded wedge is the control, \(limitDegrees)° from vertical. Not to scale."
-    }
-
-    private func draw(context: inout GraphicsContext, size: CGSize) {
-        let earthRadius = min(size.width * 0.22, size.height * 0.20)
-        let observer = CGPoint(x: size.width * 0.5, y: size.height - earthRadius * 2 - 10)
-        let earthCenter = CGPoint(x: observer.x, y: observer.y + earthRadius)
-        let reach = min(size.width * 0.42, observer.y - 18)
-
-        var earth = Path()
-        earth.addEllipse(in: CGRect(
-            x: earthCenter.x - earthRadius,
-            y: earthCenter.y - earthRadius,
-            width: earthRadius * 2,
-            height: earthRadius * 2
-        ))
-        context.fill(earth, with: .color(Color(red: 46 / 255, green: 90 / 255, blue: 122 / 255)))
-
-        var horizon = Path()
-        horizon.move(to: CGPoint(x: 12, y: observer.y))
-        horizon.addLine(to: CGPoint(x: size.width - 12, y: observer.y))
-        context.stroke(horizon, with: .color(muted.opacity(0.7)), lineWidth: 1)
-
-        var wedge = Path()
-        wedge.move(to: observer)
-        var angle = -Double(limitDegrees)
-        while angle <= Double(limitDegrees) {
-            wedge.addLine(to: point(from: observer, degreesFromVertical: angle, length: reach))
-            angle += 2
-        }
-        wedge.addLine(to: point(from: observer, degreesFromVertical: Double(limitDegrees), length: reach))
-        wedge.closeSubpath()
-        context.fill(wedge, with: .color(lit.opacity(0.18)))
-        context.stroke(wedge, with: .color(lit.opacity(0.8)), lineWidth: 1)
-
-        var vertical = Path()
-        vertical.move(to: observer)
-        vertical.addLine(to: CGPoint(x: observer.x, y: observer.y - reach))
-        context.stroke(vertical, with: .color(ink.opacity(0.55)), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-
-        context.draw(
-            Text("\(limitDegrees)°").font(.system(size: 12, weight: .semibold)).foregroundColor(lit),
-            at: CGPoint(x: observer.x + 16, y: observer.y - reach + 8)
-        )
-
-        if let elevation {
-            let fromVertical = ISSGeometry.degreesFromVertical(elevationDegrees: elevation)
-            let drawnAngle = min(max(fromVertical, -20), 160)
-            let issPoint = point(from: observer, degreesFromVertical: drawnAngle, length: reach * 0.92)
-            var look = Path()
-            look.move(to: observer)
-            look.addLine(to: issPoint)
-            let inside = ISSGeometry.isAbove(elevationDegrees: elevation, thresholdDegrees: Double(limitDegrees))
-            context.stroke(look, with: .color(inside ? lit : muted), lineWidth: 1.5)
-            let dot = CGRect(x: issPoint.x - 5, y: issPoint.y - 5, width: 10, height: 10)
-            context.fill(Path(ellipseIn: dot), with: .color(inside ? lit : ink))
-            context.draw(
-                Text("ISS").font(.system(size: 11, weight: .semibold)).foregroundColor(ink),
-                at: CGPoint(x: issPoint.x + 16, y: issPoint.y - 8)
-            )
-        }
-
-        let you = CGRect(x: observer.x - 4, y: observer.y - 4, width: 8, height: 8)
-        context.fill(Path(ellipseIn: you), with: .color(lit))
-        context.draw(
-            Text("You").font(.system(size: 11, weight: .semibold)).foregroundColor(ink),
-            at: CGPoint(x: observer.x - 18, y: observer.y + 14)
-        )
-        context.draw(
-            Text("Earth").font(.system(size: 11)).foregroundColor(.white),
-            at: CGPoint(x: earthCenter.x, y: observer.y + earthRadius * 0.7)
-        )
-    }
-
-    /// 0° from vertical is straight up. Positive angles lean to the right.
-    private func point(from observer: CGPoint, degreesFromVertical: Double, length: CGFloat) -> CGPoint {
-        let radians = degreesFromVertical * .pi / 180
-        return CGPoint(
-            x: observer.x + CGFloat(sin(radians)) * length,
-            y: observer.y - CGFloat(cos(radians)) * length
-        )
     }
 }
 

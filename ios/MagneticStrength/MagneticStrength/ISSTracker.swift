@@ -7,6 +7,9 @@ import Foundation
 final class ISSTracker: ObservableObject {
     @Published var above = false
     @Published var elevation: Double?
+    @Published var latitude: Double?
+    @Published var longitude: Double?
+    @Published var altitudeKm: Double?
     @Published var status = "Checking the ISS position…"
 
     /// Called on the main actor after every position check.
@@ -98,6 +101,9 @@ final class ISSTracker: ObservableObject {
             issAltitudeKm: position.altitude
         )
         lastElevation = elevation
+        latitude = position.latitude
+        longitude = position.longitude
+        altitudeKm = position.altitude
         refreshFromLastElevation()
     }
 

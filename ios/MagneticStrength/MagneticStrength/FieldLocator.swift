@@ -27,6 +27,11 @@ final class FieldLocator: NSObject, ObservableObject {
     @Published var issAboveDegrees = Int(ISSGeometry.aboveElevationDegrees)
     /// Latest station elevation, in degrees. Nil until the first position check.
     @Published var issElevation: Double?
+    @Published var observerLatitude: Double?
+    @Published var observerLongitude: Double?
+    @Published var issLatitude: Double?
+    @Published var issLongitude: Double?
+    @Published var issAltitudeKm: Double?
     #endif
     @Published var issStatus = "ISS tracking starts after this iPhone has a location."
     @Published var issPassCount = 0
@@ -230,6 +235,8 @@ final class FieldLocator: NSObject, ObservableObject {
             pending = false
             #if os(iOS)
             latestLocation = location
+            observerLatitude = location.coordinate.latitude
+            observerLongitude = location.coordinate.longitude
             modeledMicrotesla = total / 1000
             modeledNorth = reading.field.north / 1000
             modeledEast = reading.field.east / 1000
@@ -407,6 +414,9 @@ final class FieldLocator: NSObject, ObservableObject {
     private func applyISSUpdate() {
         if let elevation = iss.elevation {
             issElevation = elevation
+            issLatitude = iss.latitude
+            issLongitude = iss.longitude
+            issAltitudeKm = iss.altitudeKm
             noteISSElevation(elevation)
             // Keep a failed download on screen. Otherwise the words follow
             // the same above/below decision as the flashing light.
@@ -712,6 +722,8 @@ final class FieldLocator: NSObject, ObservableObject {
 
     private func noteTrail(_ location: CLLocation) {
         latestLocation = location
+        observerLatitude = location.coordinate.latitude
+        observerLongitude = location.coordinate.longitude
         startISSTracking(location)
         guard recording else { return }
         guard shouldStore(location, trigger: "location") else { return }
