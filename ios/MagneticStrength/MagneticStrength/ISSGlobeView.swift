@@ -430,8 +430,8 @@ private enum EarthMesh {
                 let point = point(latitude: lat, longitude: lon, radius: 1)
                 vertices.append(point)
                 normals.append(point)
-                // SceneKit’s texture origin is the bottom of the image. The map’s north is at the top.
-                uvs.append(CGPoint(x: CGFloat(u), y: CGFloat(1 - v)))
+                // SceneKit’s texture origin is the top of the image, and the map’s north is at the top.
+                uvs.append(CGPoint(x: CGFloat(u), y: CGFloat(v)))
             }
         }
 
