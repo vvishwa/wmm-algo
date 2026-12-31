@@ -16,6 +16,7 @@
 		B10000000000000000000011 /* ISSTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* ISSTracker.swift */; };
 		B10000000000000000000012 /* ISSPassLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000012 /* ISSPassLog.swift */; };
 		B10000000000000000000013 /* ISSGlobeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000013 /* ISSGlobeView.swift */; };
+		B10000000000000000000014 /* ISSFlashlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000014 /* ISSFlashlight.swift */; };
 		B10000000000000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000004 /* Assets.xcassets */; };
 		B10000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000005 /* PrivacyInfo.xcprivacy */; };
 		B20000000000000000000001 /* MagneticStrengthWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000001 /* MagneticStrengthWatchApp.swift */; };
@@ -81,6 +82,7 @@
 		F10000000000000000000011 /* ISSTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISSTracker.swift; sourceTree = "<group>"; };
 		F10000000000000000000012 /* ISSPassLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISSPassLog.swift; sourceTree = "<group>"; };
 		F10000000000000000000013 /* ISSGlobeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISSGlobeView.swift; sourceTree = "<group>"; };
+		F10000000000000000000014 /* ISSFlashlight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISSFlashlight.swift; sourceTree = "<group>"; };
 		F10000000000000000000006 /* MagneticStrength.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MagneticStrength.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F20000000000000000000001 /* MagneticStrengthWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagneticStrengthWatchApp.swift; sourceTree = "<group>"; };
 		F20000000000000000000002 /* WatchStrengthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStrengthView.swift; sourceTree = "<group>"; };
@@ -137,6 +139,7 @@
 				F10000000000000000000011 /* ISSTracker.swift */,
 				F10000000000000000000012 /* ISSPassLog.swift */,
 				F10000000000000000000013 /* ISSGlobeView.swift */,
+				F10000000000000000000014 /* ISSFlashlight.swift */,
 				F10000000000000000000002 /* StrengthView.swift */,
 				F10000000000000000000004 /* Assets.xcassets */,
 				F10000000000000000000005 /* PrivacyInfo.xcprivacy */,
@@ -355,6 +358,7 @@
 				B10000000000000000000011 /* ISSTracker.swift in Sources */,
 				B10000000000000000000012 /* ISSPassLog.swift in Sources */,
 				B10000000000000000000013 /* ISSGlobeView.swift in Sources */,
+				B10000000000000000000014 /* ISSFlashlight.swift in Sources */,
 				B30000000000000000000001 /* Field.swift in Sources */,
 				B30000000000000000000002 /* Catalog.swift in Sources */,
 				B30000000000000000000003 /* Coefficients.swift in Sources */,
@@ -436,6 +440,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Magnetic Strength";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Magnetic Strength blinks the flashlight when the ISS is within the chosen angle of vertical. The camera itself is not used.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Magnetic Strength uses your location to compute the modeled geomagnetic field on this iPhone. If you turn on recording, it stores positions as you move, including while the screen is locked. Location stays on this iPhone until you save the file.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Magnetic Strength reads this iPhone’s magnetometer to show the field the phone measures. If you turn on recording, motion decides when a sample is stored. Readings stay on the phone until you save the file.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -472,6 +477,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Magnetic Strength";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Magnetic Strength blinks the flashlight when the ISS is within the chosen angle of vertical. The camera itself is not used.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Magnetic Strength uses your location to compute the modeled geomagnetic field on this iPhone. If you turn on recording, it stores positions as you move, including while the screen is locked. Location stays on this iPhone until you save the file.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Magnetic Strength reads this iPhone’s magnetometer to show the field the phone measures. If you turn on recording, motion decides when a sample is stored. Readings stay on the phone until you save the file.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

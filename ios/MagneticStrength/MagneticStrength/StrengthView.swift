@@ -217,6 +217,13 @@ struct StrengthView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, 16)
+            if let flashlightNote = locator.issFlashlightNote {
+                Text(flashlightNote)
+                    .font(.system(size: 13))
+                    .foregroundStyle(muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+            }
             HStack(alignment: .center, spacing: 8) {
                 Text("Blink when ISS is within")
                     .font(.system(size: 13))

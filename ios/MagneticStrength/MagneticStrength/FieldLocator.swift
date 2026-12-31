@@ -33,6 +33,8 @@ final class FieldLocator: NSObject, ObservableObject {
     @Published var issLongitude: Double?
     @Published var issAltitudeKm: Double?
     @Published var issTrajectory: [ISSTrackPoint] = []
+    /// Shown when the ISS is in range but the flashlight cannot blink.
+    @Published var issFlashlightNote: String?
     #endif
     @Published var issStatus = "ISS tracking starts after this iPhone has a location."
     @Published var issPassCount = 0
@@ -66,8 +68,10 @@ final class FieldLocator: NSObject, ObservableObject {
     private var latestLocation: CLLocation?
     private var motionFrame: CMAttitudeReferenceFrame?
     private let iss = ISSTracker()
+    private let flashlight = ISSFlashlight()
     private var issWasAbove: Bool?
     private var openISSPass: OpenISSPass?
+    private var appIsActive = true
     #endif
 
     override init() {
@@ -81,6 +85,9 @@ final class FieldLocator: NSObject, ObservableObject {
         trail.pausesLocationUpdatesAutomatically = false
         iss.onUpdate = { [weak self] in
             self?.applyISSUpdate()
+        }
+        flashlight.onUnavailable = { [weak self] message in
+            self?.issFlashlightNote = message
         }
         let savedAbove = UserDefaults.standard.object(forKey: Self.issAboveDefaultsKey) as? Int
         issAboveDegrees = ISSGeometry.sanitizedAboveDegrees(savedAbove ?? Int(ISSGeometry.aboveElevationDegrees))
@@ -443,9 +450,9 @@ final class FieldLocator: NSObject, ObservableObject {
     private static func elevationStatus(elevation: Double, above: Bool, threshold: Int) -> String {
         let angle = String(format: "%.1f", elevation)
         if above {
-            return "ISS is within \(threshold)° of vertical · elevation \(angle)°. The light is blinking."
+            return "ISS is within \(threshold)° of vertical · elevation \(angle)°. The flashlight is blinking."
         }
-        return "ISS elevation \(angle)°. The light stays steady until the station is within \(threshold)° of vertical."
+        return "ISS elevation \(angle)°. The flashlight stays off until the station is within \(threshold)° of vertical."
     }
 
     /// One decision drives both the flashing light and the pass log:
@@ -454,6 +461,7 @@ final class FieldLocator: NSObject, ObservableObject {
     private func noteISSElevation(_ elevation: Double) {
         let isAbove = ISSGeometry.isAbove(elevationDegrees: elevation, thresholdDegrees: Double(issAboveDegrees))
         issAbove = isAbove
+        updateFlashlight()
         switch ISSPassLog.event(wasAbove: issWasAbove, isAbove: isAbove) {
         case .started:
             beginISSPass(elevation: elevation)
@@ -475,6 +483,18 @@ final class FieldLocator: NSObject, ObservableObject {
         }
         issWasAbove = isAbove
         publishISSPassStatus()
+    }
+
+    /// The flashlight blinks only while the app is on screen and the station is in range.
+    private func updateFlashlight() {
+        if appIsActive, issAbove {
+            flashlight.setBlinking(true)
+        } else {
+            flashlight.setBlinking(false)
+            if !issAbove {
+                issFlashlightNote = nil
+            }
+        }
     }
 
     private func beginISSPass(elevation: Double) {
@@ -645,6 +665,8 @@ final class FieldLocator: NSObject, ObservableObject {
     /// ISS checks also resume so a pass can still be logged.
     func handleScenePhase(_ phase: ScenePhase) {
         #if os(iOS)
+        appIsActive = phase == .active
+        updateFlashlight()
         if phase == .active {
             iss.start()
             if let location = latestLocation {
